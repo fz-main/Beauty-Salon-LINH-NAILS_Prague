@@ -1,1241 +1,1349 @@
+```html
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LINH NAILS — Beauty Salon Praha</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LINH NAILS - Prague Premium Nail Architecture</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
   :root {
-    --rose: #c8946a;
-    --rose-light: #e8c5a8;
-    --cream: #fdf6ee;
-    --dark: #1a1209;
-    --mid: #3d2b1a;
-    --gold: #c9a96e;
-    --gold-light: #f0dbb8;
-    --smoke: #f7f0e8;
-    --text: #2c1f12;
-    --muted: #7a6050;
+    --rose: #f4a7b9; /* Brighter Pink */
+    --gold: #d4af7a; /* Rose Gold */
+    --cream: #fff5ee; /* Original Cream */
+    --misty-rose: #ffe4e1; /* Core Material Color */
+    --dark: #0a0a0f; /* Deep Space Dark */
+    --mid: #12121a; /* Slightly Lighter Dark */
+    --glass: rgba(255, 228, 225, 0.06); /* Transparent Misty Rose */
+    --glass-border: rgba(244, 167, 185, 0.18); /* Pinkish Border */
+    --diamond-shimmer: rgba(255, 255, 255, 0.8); /* Diamond Shimmer */
   }
-
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; overflow-x: hidden; }
-
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow-x: hidden; scroll-behavior: smooth; }
   body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--cream);
-    color: var(--text);
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Georgia', serif;
     overflow-x: hidden;
+    position: relative;
+  }
+  #canvas-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #canvas-container canvas { display: block; width: 100% !important; height: 100% !important; }
+
+  /* NAVBAR */
+  #navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.2rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,10,15,0.55);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--glass-border);
+    transition: all 0.4s ease;
+  }
+  .logo-text {
+    font-size: 1.1rem; letter-spacing: 0.38em; text-transform: uppercase;
+    color: var(--misty-rose); font-weight: 400;
+    background: linear-gradient(90deg, var(--misty-rose) 0%, var(--rose) 50%, var(--gold) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .lang-switcher { display: flex; gap: 0.6rem; }
+  .lang-btn {
+    background: none; border: 1px solid var(--glass-border);
+    color: var(--misty-rose); font-size: 0.72rem; letter-spacing: 0.15em;
+    padding: 0.3rem 0.7rem; cursor: pointer; border-radius: 2px;
+    transition: all 0.3s ease; text-transform: uppercase;
+  }
+  .lang-btn:hover, .lang-btn.active {
+    background: var(--rose); color: var(--dark);
+    border-color: var(--rose);
   }
 
-  /* ── LOADER / 3D INTRO ── */
-  #loader {
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+  #hero {
+    height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 2rem;
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.5em; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 1.4rem; opacity: 0;
+    transform: translateY(20px);
+  }
+  .hero-title {
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    font-weight: 300; line-height: 1.08;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, var(--misty-rose) 0%, var(--rose) 45%, var(--gold) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    opacity: 0; transform: translateY(30px);
+  }
+  .hero-subtitle {
+    margin-top: 1.8rem; font-size: clamp(0.9rem, 2vw, 1.15rem);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(255,245,238,0.55); opacity: 0; transform: translateY(20px);
+  }
+  .hero-cta {
+    margin-top: 3rem; display: inline-block;
+    padding: 1rem 3rem; border: 1px solid var(--rose);
+    color: var(--rose); font-size: 0.78rem; letter-spacing: 0.35em;
+    text-transform: uppercase; text-decoration: none;
+    position: relative; overflow: hidden;
+    transition: color 0.4s ease; opacity: 0; transform: translateY(20px);
+  }
+  .hero-cta::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--rose); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease; z-index: -1;
+  }
+  .hero-cta:hover { color: var(--dark); }
+  .hero-cta:hover::before { transform: scaleX(1); }
+
+  /* SCROLL INDICATOR */
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    opacity: 0.5;
+  }
+  .scroll-indicator span {
+    font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--rose);
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--rose), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; transform: scaleY(0.7); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+
+  /* SERVICES SECTION */
+  #services {
+    min-height: 100vh; padding: 8rem 2rem 4rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .section-label {
+    font-size: 0.65rem; letter-spacing: 0.55em; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4.5vw, 3.8rem);
+    font-weight: 300; text-align: center; letter-spacing: 0.06em;
+    background: linear-gradient(135deg, var(--misty-rose) 0%, var(--rose) 60%, var(--gold) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 4rem;
+  }
+
+  /* BENTO GRID */
+  #bento-wrapper { width: 100%; max-width: 1200px; overflow: visible; }
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1.5rem;
+  }
+  @media (max-width: 900px) {
+    .bento-grid { grid-template-columns: 1fr; }
+  }
+  .bento-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    transform-style: preserve-3d;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+    cursor: default;
+    will-change: transform;
+  }
+  .bento-card:hover {
+    border-color: var(--rose);
+    box-shadow: 0 0 40px rgba(244,167,185,0.12), 0 0 80px rgba(244,167,185,0.05);
+  }
+  .bento-card.featured {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(255, 228, 225, 0.1), rgba(212,175,122,0.05));
+  }
+  .bento-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .bento-card:hover::before { opacity: 1; }
+  .bento-num {
+    font-size: 0.6rem; letter-spacing: 0.4em; color: var(--rose);
+    margin-bottom: 1.2rem; display: block;
+  }
+  .bento-title {
+    font-size: 1.3rem; font-weight: 300; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--cream);
+    margin-bottom: 0.8rem;
+  }
+  .bento-desc {
+    font-size: 0.85rem; line-height: 1.8;
+    color: rgba(255,245,238,0.55);
+    filter: blur(6px); transition: filter 0.6s ease;
+  }
+  .bento-card:hover .bento-desc { filter: blur(0); }
+  .bento-price {
+    margin-top: 1.5rem; font-size: 0.7rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .bento-tag {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--dark); background: var(--rose); padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+  }
+  .bento-icon {
+    font-size: 2rem; margin-bottom: 1rem; display: block;
+    filter: drop-shadow(0 0 8px rgba(244,167,185,0.5));
+    color: var(--rose);
+  }
+  .bento-icon.diamond::before { content: '💎'; }
+  .bento-icon.sparkle::before { content: '✨'; }
+  .bento-icon.extension::before { content: '💅'; }
+  .bento-icon.pedicure::before { content: '🦶'; }
+  .bento-icon.art::before { content: '🎨'; }
+  .bento-icon.classic::before { content: '🌟'; }
+
+  /* DATA PULSE TICKER */
+  #pulse-ticker {
+    width: 100%; overflow: hidden; padding: 1rem 0;
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    margin: 2rem 0; position: relative; z-index: 2;
+  }
+  .ticker-track {
+    display: flex; gap: 4rem; white-space: nowrap;
+    animation: tickerScroll 20s linear infinite;
+  }
+  .ticker-item {
+    font-size: 0.65rem; letter-spacing: 0.5em; text-transform: uppercase;
+    color: var(--rose); display: flex; align-items: center; gap: 1rem;
+  }
+  .ticker-item::after { content: '◆'; color: var(--gold); font-size: 0.5rem; }
+  @keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* DIAGONAL PARTICLE CANVAS */
+  #diag-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none;
+    opacity: 0; transition: opacity 0.8s ease;
+  }
+  #diag-canvas.visible { opacity: 1; }
+
+  /* ABOUT SECTION (Optional, but adds luxury feel) */
+  #about {
+    padding: 8rem 2rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; max-width: 1100px; width: 100%;
+    align-items: center;
+  }
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .bento-card.featured { grid-column: span 1; }
+  }
+  .about-text h2 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 300; line-height: 1.2; letter-spacing: 0.06em;
+    background: linear-gradient(135deg, var(--misty-rose), var(--rose));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1.5rem;
+  }
+  .about-text p {
+    font-size: 0.9rem; line-height: 2; color: rgba(255,245,238,0.6);
+    margin-bottom: 1rem;
+  }
+
+  /* SPECIALISTS SECTION */
+  #specialists {
+    padding: 8rem 2rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .specialists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem; max-width: 1200px; width: 100%; margin-top: 3rem;
+  }
+  .specialist-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 4px; padding: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: all 0.4s ease;
+  }
+  .specialist-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 60px rgba(212,175,122,0.1);
+    transform: translateY(-4px);
+  }
+  .specialist-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose), var(--gold));
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 0 30px rgba(244,167,185,0.3);
+  }
+  .specialist-name {
+    font-size: 1.1rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--cream); margin-bottom: 0.4rem;
+  }
+  .specialist-role {
+    font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 1.2rem;
+  }
+  .specialist-bio {
+    font-size: 0.82rem; line-height: 1.9;
+    color: rgba(255,245,238,0.55);
+  }
+  .specialist-skills {
+    margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .skill-tag {
+    font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+    border: 1px solid var(--glass-border); color: var(--rose);
+    padding: 0.25rem 0.6rem; border-radius: 2px;
+  }
+
+  /* MAP SECTION */
+  #location {
+    padding: 8rem 2rem; display: flex; flex-direction: column; align-items: center;
+  }
+  .map-wrapper {
+    width: 100%; max-width: 1000px; margin-top: 3rem;
+    position: relative; border: 1px solid var(--glass-border);
+    overflow: hidden; border-radius: 4px;
+  }
+  .map-wrapper iframe {
+    width: 100%; height: 480px; display: block; border: none;
+    filter: invert(90%) hue-rotate(180deg) saturate(0.8) brightness(0.85);
+  }
+  .map-overlay-info {
+    position: absolute; top: 1.5rem; left: 1.5rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    padding: 1.5rem; max-width: 260px; border-radius: 4px;
+  }
+  .map-overlay-info h3 {
+    font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 0.6rem;
+  }
+  .map-overlay-info p {
+    font-size: 0.8rem; line-height: 1.8;
+    color: rgba(255,245,238,0.7);
+  }
+  .map-overlay-info .address-line {
+    margin-top: 0.8rem; font-size: 0.72rem; letter-spacing: 0.15em;
+    color: var(--gold);
+  }
+
+  /* CONTACT / FOOTER */
+  #contact {
+    padding: 6rem 2rem 2rem;
+    display: flex; flex-direction: column; align-items: center;
+    border-top: 1px solid var(--glass-border);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 3rem; max-width: 1000px; width: 100%;
+    margin: 3rem 0;
+  }
+  .contact-col h4 {
+    font-size: 0.65rem; letter-spacing: 0.45em; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 1.2rem;
+  }
+  .contact-col p, .contact-col a {
+    font-size: 0.82rem; line-height: 2.1;
+    color: rgba(255,245,238,0.55); text-decoration: none;
+    display: block; transition: color 0.3s ease;
+  }
+  .contact-col a:hover { color: var(--rose); }
+  .footer-bottom {
+    width: 100%; max-width: 1000px;
+    padding-top: 2rem;
+    border-top: 1px solid var(--glass-border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-copy {
+    font-size: 0.62rem; letter-spacing: 0.25em;
+    color: rgba(255,245,238,0.3); text-transform: uppercase;
+  }
+  .footer-logo {
+    font-size: 0.75rem; letter-spacing: 0.4em; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  /* DIVIDER */
+  .luxury-divider {
+    width: 100%; max-width: 600px;
+    height: 1px; margin: 0 auto;
+    background: linear-gradient(90deg, transparent, var(--rose), var(--gold), var(--rose), transparent);
+    opacity: 0.4;
+  }
+
+  /* SMOOTH REVEAL ANIMATIONS */
+  .reveal-up {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal-up.visible {
+    opacity: 1; transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* LOADING SCREEN */
+  #loading {
     position: fixed; inset: 0; z-index: 9999;
     background: var(--dark);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    gap: 2rem;
-    transition: opacity .8s ease, visibility .8s ease;
+    transition: opacity 0.8s ease;
   }
-  #loader.hidden { opacity: 0; visibility: hidden; }
-
-  .loader-scene {
-    perspective: 600px;
-    width: 200px; height: 200px;
-  }
-  .loader-cube {
-    width: 100%; height: 100%;
-    transform-style: preserve-3d;
-    animation: spin3d 3s ease-in-out infinite;
-    position: relative;
-  }
-  .cube-face {
-    position: absolute; inset: 0;
-    border: 1px solid rgba(201,169,110,.4);
-    background: radial-gradient(circle at center, rgba(200,148,106,.15), transparent);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .face-front  { transform: translateZ(100px); }
-  .face-back   { transform: rotateY(180deg) translateZ(100px); }
-  .face-left   { transform: rotateY(-90deg) translateZ(100px); }
-  .face-right  { transform: rotateY(90deg) translateZ(100px); }
-  .face-top    { transform: rotateX(90deg) translateZ(100px); }
-  .face-bottom { transform: rotateX(-90deg) translateZ(100px); }
-
-  .face-front .inner-nail {
-    font-size: 3rem; filter: drop-shadow(0 0 12px rgba(201,169,110,.8));
-  }
-
-  @keyframes spin3d {
-    0%   { transform: rotateX(0deg) rotateY(0deg); }
-    25%  { transform: rotateX(-15deg) rotateY(90deg); }
-    50%  { transform: rotateX(0deg) rotateY(180deg); }
-    75%  { transform: rotateX(15deg) rotateY(270deg); }
-    100% { transform: rotateX(0deg) rotateY(360deg); }
-  }
-
-  .loader-brand {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    color: var(--gold);
-    letter-spacing: .3em;
-    text-transform: uppercase;
-    animation: fadeGlow 2s ease-in-out infinite alternate;
-  }
-  .loader-sub {
-    color: var(--rose-light);
-    font-size: .85rem;
-    letter-spacing: .25em;
-    text-transform: uppercase;
-    opacity: .6;
-  }
-  @keyframes fadeGlow {
-    from { text-shadow: 0 0 10px rgba(201,169,110,.4); }
-    to   { text-shadow: 0 0 30px rgba(201,169,110,.9); }
-  }
-  .loader-bar {
-    width: 200px; height: 2px;
-    background: rgba(201,169,110,.2);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .loader-fill {
-    height: 100%; background: var(--gold);
-    border-radius: 2px;
-    animation: loadFill 2.5s ease forwards;
-  }
-  @keyframes loadFill { from { width: 0%; } to { width: 100%; } }
-
-  /* ── NAV ── */
-  nav {
-    position: fixed; top: 0; width: 100%; z-index: 100;
-    padding: 1.2rem 4vw;
-    display: flex; align-items: center; justify-content: space-between;
-    background: rgba(253,246,238,.92);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(201,169,110,.2);
-    transition: all .3s ease;
-  }
-  nav.scrolled {
-    padding: .8rem 4vw;
-    box-shadow: 0 4px 30px rgba(26,18,9,.08);
-  }
-  .nav-logo {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.6rem; font-weight: 600;
-    color: var(--mid);
-    letter-spacing: .15em;
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-  .nav-logo span { color: var(--rose); }
-
-  .nav-links {
-    display: flex; gap: 2rem; list-style: none;
-    align-items: center;
-  }
-  .nav-links a {
-    text-decoration: none; color: var(--muted);
-    font-size: .85rem; letter-spacing: .1em; text-transform: uppercase;
-    position: relative; transition: color .3s;
-  }
-  .nav-links a::after {
-    content: ''; position: absolute; bottom: -3px; left: 0;
-    width: 0; height: 1px; background: var(--rose);
-    transition: width .3s ease;
-  }
-  .nav-links a:hover { color: var(--rose); }
-  .nav-links a:hover::after { width: 100%; }
-
-  /* Lang switcher */
-  .lang-switcher {
-    display: flex; gap: .4rem;
-  }
-  .lang-btn {
-    background: none; border: 1px solid transparent;
-    padding: .25rem .5rem; border-radius: 4px;
-    font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
-    cursor: pointer; color: var(--muted);
-    transition: all .2s;
-    font-family: 'DM Sans', sans-serif;
-  }
-  .lang-btn.active, .lang-btn:hover {
-    border-color: var(--rose);
-    color: var(--rose);
-    background: rgba(200,148,106,.08);
-  }
-
-  .nav-burger {
-    display: none; flex-direction: column; gap: 5px;
-    cursor: pointer; padding: 4px;
-  }
-  .nav-burger span {
-    display: block; width: 24px; height: 2px;
-    background: var(--mid); border-radius: 2px;
-    transition: all .3s;
-  }
-
-  .nav-mobile-menu {
-    display: none;
-    position: fixed; top: 64px; left: 0; right: 0;
-    background: rgba(253,246,238,.98);
-    backdrop-filter: blur(12px);
-    padding: 1.5rem 4vw 2rem;
-    flex-direction: column; gap: 1rem;
-    border-bottom: 1px solid rgba(201,169,110,.2);
-    z-index: 99;
-    transform: translateY(-120%);
-    transition: transform .4s ease;
-  }
-  .nav-mobile-menu.open { transform: translateY(0); }
-  .nav-mobile-menu a {
-    text-decoration: none; color: var(--mid);
-    font-size: 1.1rem; padding: .5rem 0;
-    border-bottom: 1px solid rgba(201,169,110,.15);
-    font-family: 'Cormorant Garamond', serif;
-    letter-spacing: .1em;
-  }
-
-  /* ── HERO ── */
-  #hero {
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    position: relative; overflow: hidden;
-    padding: 6rem 4vw 4rem;
-  }
-  .hero-bg {
-    position: absolute; inset: 0;
-    background: radial-gradient(ellipse 80% 80% at 20% 50%, rgba(200,148,106,.12) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 60% at 80% 20%, rgba(240,219,184,.2) 0%, transparent 50%),
-                radial-gradient(ellipse 50% 50% at 70% 80%, rgba(201,169,110,.08) 0%, transparent 50%),
-                var(--cream);
-  }
-  .hero-particles {
-    position: absolute; inset: 0; pointer-events: none;
-  }
-  .particle {
-    position: absolute;
-    width: 4px; height: 4px;
-    border-radius: 50%;
-    background: var(--gold);
-    opacity: 0;
-    animation: floatParticle linear infinite;
-  }
-  @keyframes floatParticle {
-    0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-    10%  { opacity: .6; }
-    90%  { opacity: .3; }
-    100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
-  }
-
-  .hero-content {
-    position: relative; z-index: 2;
-    max-width: 700px;
-    opacity: 0; transform: translateY(40px);
-    animation: heroReveal 1s ease .8s forwards;
-  }
-  @keyframes heroReveal {
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .hero-eyebrow {
-    font-size: .78rem; letter-spacing: .35em; text-transform: uppercase;
-    color: var(--rose); margin-bottom: 1.5rem;
-    display: flex; align-items: center; gap: 1rem;
-  }
-  .hero-eyebrow::before, .hero-eyebrow::after {
-    content: ''; flex: 1; max-width: 40px;
-    height: 1px; background: var(--rose);
-  }
-  .hero-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(3.5rem, 9vw, 7rem);
-    font-weight: 300; line-height: 1;
-    color: var(--dark);
-    margin-bottom: 1.5rem;
-  }
-  .hero-title em {
-    font-style: italic; color: var(--rose);
-    display: block;
-  }
-  .hero-desc {
-    font-size: clamp(.95rem, 2vw, 1.1rem);
-    color: var(--muted); line-height: 1.8;
-    max-width: 480px; margin-bottom: 2.5rem;
-  }
-  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .btn-primary {
-    padding: .9rem 2.2rem;
-    background: var(--rose);
-    color: #fff;
-    border: none; border-radius: 40px;
-    font-size: .9rem; letter-spacing: .1em; text-transform: uppercase;
-    cursor: pointer; text-decoration: none;
-    transition: all .3s ease;
-    position: relative; overflow: hidden;
-    font-family: 'DM Sans', sans-serif;
-  }
-  .btn-primary::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(255,255,255,.2), transparent);
-    transform: translateX(-100%);
-    transition: transform .4s ease;
-  }
-  .btn-primary:hover::before { transform: translateX(0); }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,148,106,.4); }
-
-  .btn-outline {
-    padding: .9rem 2.2rem;
-    background: transparent;
-    color: var(--mid);
-    border: 1px solid rgba(61,43,26,.3);
-    border-radius: 40px;
-    font-size: .9rem; letter-spacing: .1em; text-transform: uppercase;
-    cursor: pointer; text-decoration: none;
-    transition: all .3s ease;
-    font-family: 'DM Sans', sans-serif;
-  }
-  .btn-outline:hover {
-    border-color: var(--rose); color: var(--rose);
-    transform: translateY(-2px);
-  }
-
-  .hero-deco {
-    position: absolute; right: 6vw; top: 50%;
-    transform: translateY(-50%);
-    width: clamp(220px, 30vw, 380px);
-    height: clamp(220px, 30vw, 380px);
-    opacity: 0; animation: heroReveal 1s ease 1.2s forwards;
-    pointer-events: none;
-  }
-  .hero-ring {
-    position: absolute; border-radius: 50%;
-    border: 1px solid;
-    animation: rotateRing linear infinite;
-  }
-  .ring1 { inset: 0; border-color: rgba(200,148,106,.25); animation-duration: 15s; }
-  .ring2 { inset: 10%; border-color: rgba(201,169,110,.3); animation-duration: 20s; animation-direction: reverse; }
-  .ring3 { inset: 22%; border-color: rgba(200,148,106,.2); animation-duration: 12s; }
-  @keyframes rotateRing { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  .hero-center-dot {
-    position: absolute; inset: 35%;
-    background: radial-gradient(circle, rgba(200,148,106,.3), rgba(240,219,184,.1));
-    border-radius: 50%;
-    animation: pulseDot 3s ease-in-out infinite;
-  }
-  @keyframes pulseDot {
-    0%, 100% { transform: scale(1); opacity: .6; }
-    50%       { transform: scale(1.15); opacity: 1; }
-  }
-  .ring-icon {
-    position: absolute; font-size: 1.4rem;
-    filter: drop-shadow(0 0 6px rgba(201,169,110,.5));
-  }
-  .ri1 { top: 0; left: 50%; transform: translate(-50%, -50%); }
-  .ri2 { bottom: 0; left: 50%; transform: translate(-50%, 50%); }
-  .ri3 { left: 0; top: 50%; transform: translate(-50%, -50%); }
-  .ri4 { right: 0; top: 50%; transform: translate(50%, -50%); }
-
-  /* ── SECTIONS COMMON ── */
-  section { padding: clamp(4rem, 8vw, 8rem) 4vw; }
-  .section-eyebrow {
-    font-size: .75rem; letter-spacing: .35em; text-transform: uppercase;
-    color: var(--rose); margin-bottom: .8rem;
-  }
-  .section-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 300; line-height: 1.15;
-    color: var(--dark); margin-bottom: 1rem;
-  }
-  .section-title em { color: var(--rose); font-style: italic; }
-  .section-subtitle {
-    color: var(--muted); font-size: .95rem;
-    line-height: 1.8; max-width: 520px;
-  }
-
-  /* ── MARQUEE ── */
-  .marquee-wrap {
-    overflow: hidden;
-    padding: 1.2rem 0;
-    background: var(--dark);
-    border-top: 1px solid rgba(201,169,110,.2);
-    border-bottom: 1px solid rgba(201,169,110,.2);
-  }
-  .marquee-track {
-    display: flex; gap: 3rem;
-    white-space: nowrap;
-    animation: marqueeMove 20s linear infinite;
-  }
-  .marquee-item {
-    display: flex; align-items: center; gap: .8rem;
-    font-size: .8rem; letter-spacing: .15em; text-transform: uppercase;
-    color: var(--gold-light); opacity: .7;
-    flex-shrink: 0;
-  }
-  .marquee-item .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--rose); }
-  @keyframes marqueeMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-  /* ── ADVANTAGES ── */
-  #advantages { background: var(--smoke); }
-  .advantages-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.5rem; margin-top: 3.5rem;
-  }
-  .adv-card {
-    background: white;
-    border-radius: 20px;
-    padding: 2.2rem 2rem;
-    border: 1px solid rgba(201,169,110,.15);
-    position: relative; overflow: hidden;
-    transition: all .4s ease;
-    opacity: 0; transform: translateY(30px);
-  }
-  .adv-card.visible { opacity: 1; transform: translateY(0); }
-  .adv-card::before {
-    content: ''; position: absolute;
-    top: 0; left: 0; right: 0; height: 3px;
+  .loading-logo {
+    font-size: 0.8rem; letter-spacing: 0.6em; text-transform: uppercase;
     background: linear-gradient(90deg, var(--rose), var(--gold));
-    transform: scaleX(0); transform-origin: left;
-    transition: transform .4s ease;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 2.5rem;
   }
-  .adv-card:hover::before { transform: scaleX(1); }
-  .adv-card:hover {
-    transform: translateY(-6px) !important;
-    box-shadow: 0 20px 50px rgba(200,148,106,.15);
-    border-color: rgba(200,148,106,.3);
+  .loading-bar-outer {
+    width: 200px; height: 1px;
+    background: rgba(255,245,238,0.1); position: relative;
   }
-  .adv-icon {
-    width: 52px; height: 52px;
-    background: linear-gradient(135deg, rgba(200,148,106,.15), rgba(240,219,184,.2));
-    border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.5rem; margin-bottom: 1.3rem;
-    border: 1px solid rgba(200,148,106,.2);
+  .loading-bar-inner {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    transition: width 0.1s linear;
   }
-  .adv-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.35rem; font-weight: 600;
-    color: var(--dark); margin-bottom: .6rem;
+  .loading-percent {
+    margin-top: 1rem; font-size: 0.6rem; letter-spacing: 0.4em;
+    color: rgba(255,245,238,0.3);
   }
-  .adv-text { font-size: .88rem; color: var(--muted); line-height: 1.7; }
-
-  /* ── SERVICES ── */
-  #services { background: var(--cream); }
-  .services-header {
-    display: flex; justify-content: space-between; align-items: flex-end;
-    flex-wrap: wrap; gap: 1.5rem; margin-bottom: 3.5rem;
-  }
-  .services-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
-  }
-  .svc-card {
-    border-radius: 24px; overflow: hidden;
-    background: white;
-    border: 1px solid rgba(201,169,110,.12);
-    cursor: pointer;
-    transition: all .4s cubic-bezier(.25,.46,.45,.94);
-    opacity: 0; transform: scale(.95);
-    position: relative;
-  }
-  .svc-card.visible { opacity: 1; transform: scale(1); }
-  .svc-card:hover {
-    transform: translateY(-8px) scale(1.01) !important;
-    box-shadow: 0 30px 60px rgba(200,148,106,.18);
-  }
-  .svc-visual {
-    height: 180px;
-    position: relative; overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .svc-emoji { font-size: 4rem; z-index: 2; position: relative; }
-  .svc-bg {
-    position: absolute; inset: 0;
-    transition: transform .6s ease;
-  }
-  .svc-card:hover .svc-bg { transform: scale(1.08); }
-  .bg-rose  { background: linear-gradient(135deg, #fde8da, #f7c4a8); }
-  .bg-pearl { background: linear-gradient(135deg, #f0e8d8, #e8d4b8); }
-  .bg-plum  { background: linear-gradient(135deg, #e8d4e4, #d4b8d0); }
-  .bg-sage  { background: linear-gradient(135deg, #d8e8d4, #b8d0b4); }
-  .bg-sky   { background: linear-gradient(135deg, #d4e4f0, #b8cce0); }
-  .bg-gold  { background: linear-gradient(135deg, #f0e0b8, #e0c898); }
-
-  .svc-badge {
-    position: absolute; top: 12px; right: 12px;
-    background: white; padding: .25rem .7rem;
-    border-radius: 20px; font-size: .72rem;
-    color: var(--rose); letter-spacing: .05em;
-    font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,.1);
-  }
-  .svc-body { padding: 1.5rem 1.6rem 1.8rem; }
-  .svc-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.4rem; font-weight: 600;
-    color: var(--dark); margin-bottom: .4rem;
-  }
-  .svc-desc { font-size: .85rem; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; }
-  .svc-footer {
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .svc-price {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.3rem; color: var(--rose); font-weight: 600;
-  }
-  .svc-time { font-size: .78rem; color: var(--muted); }
-
-  /* ── REVIEWS ── */
-  #reviews { background: var(--dark); }
-  #reviews .section-title { color: var(--gold-light); }
-  #reviews .section-eyebrow { color: var(--rose-light); }
-  .reviews-scroll {
-    display: flex; gap: 1.5rem;
-    overflow-x: auto; padding: 2rem 0 1rem;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .reviews-scroll::-webkit-scrollbar { display: none; }
-  .review-card {
-    flex-shrink: 0; width: clamp(280px, 35vw, 380px);
-    background: rgba(255,255,255,.04);
-    border: 1px solid rgba(201,169,110,.2);
-    border-radius: 20px; padding: 2rem;
-    transition: all .3s ease;
-  }
-  .review-card:hover {
-    background: rgba(255,255,255,.07);
-    border-color: rgba(200,148,106,.4);
-    transform: translateY(-4px);
-  }
-  .review-stars { color: var(--gold); font-size: 1rem; margin-bottom: 1rem; letter-spacing: .1em; }
-  .review-text { color: rgba(240,219,184,.75); font-size: .9rem; line-height: 1.75; margin-bottom: 1.3rem; font-style: italic; }
-  .review-author {
-    display: flex; align-items: center; gap: .8rem;
-  }
-  .author-avatar {
-    width: 36px; height: 36px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--rose), var(--gold));
-    display: flex; align-items: center; justify-content: center;
-    font-size: .9rem; color: white; font-weight: 500;
-    font-family: 'DM Sans', sans-serif;
-  }
-  .author-name { color: var(--gold-light); font-size: .88rem; font-weight: 500; }
-  .author-date { color: var(--muted); font-size: .75rem; }
-
-  /* ── GALLERY ── */
-  #gallery { background: var(--smoke); }
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1rem; margin-top: 3rem;
-  }
-  .gallery-item {
-    aspect-ratio: 1;
-    border-radius: 16px; overflow: hidden;
-    position: relative; cursor: pointer;
-    transition: all .4s ease;
-  }
-  .gallery-item:hover { transform: scale(1.04); box-shadow: 0 15px 40px rgba(0,0,0,.15); }
-  .gallery-item:nth-child(3n+1) { grid-row: span 2; aspect-ratio: auto; min-height: 320px; }
-  .gallery-visual {
-    width: 100%; height: 100%;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: .5rem; font-size: 2.5rem;
-    transition: transform .4s ease;
-  }
-  .gallery-item:hover .gallery-visual { transform: scale(1.08); }
-  .gallery-label {
-    font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
-    font-weight: 500; opacity: .7;
-  }
-  .g1 { background: linear-gradient(135deg, #fde8da, #f7c4a8); }
-  .g2 { background: linear-gradient(135deg, #f0e8d8, #e8d4b8); }
-  .g3 { background: linear-gradient(135deg, #e4d0dc, #d8b8cc); }
-  .g4 { background: linear-gradient(135deg, #d4e0e8, #b8ccdc); }
-  .g5 { background: linear-gradient(135deg, #dce8d4, #c4d8b8); }
-  .g6 { background: linear-gradient(135deg, #f0ddb8, #e8c898); }
-  .g7 { background: linear-gradient(135deg, #e8d4e4, #d4b8d0); }
-  .g8 { background: linear-gradient(135deg, #d4dce8, #b8c8dc); }
-
-  /* ── BOOKING ── */
-  #booking {
-    background: linear-gradient(135deg, var(--mid) 0%, var(--dark) 100%);
-    text-align: center; position: relative; overflow: hidden;
-  }
-  #booking::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: radial-gradient(circle at 30% 50%, rgba(200,148,106,.15) 0%, transparent 60%),
-                radial-gradient(circle at 70% 50%, rgba(201,169,110,.1) 0%, transparent 50%);
-  }
-  #booking .section-title { color: var(--gold-light); }
-  #booking .section-eyebrow { color: var(--rose-light); }
-  .booking-content { position: relative; z-index: 2; }
-  .booking-contact {
-    display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
-    margin: 2.5rem 0;
-  }
-  .contact-item {
-    display: flex; align-items: center; gap: .8rem;
-    color: var(--gold-light); font-size: .95rem;
-    text-decoration: none;
-    padding: .8rem 1.5rem;
-    border: 1px solid rgba(201,169,110,.25);
-    border-radius: 12px;
-    transition: all .3s ease;
-    background: rgba(255,255,255,.04);
-  }
-  .contact-item:hover {
-    border-color: rgba(200,148,106,.5);
-    background: rgba(255,255,255,.08);
-    transform: translateY(-2px);
-  }
-  .contact-icon { font-size: 1.2rem; }
-
-  .hours-table {
-    display: inline-grid;
-    grid-template-columns: repeat(2, auto);
-    gap: .4rem 2.5rem; margin: 2rem auto;
-    text-align: left;
-  }
-  .hours-day { color: var(--muted); font-size: .88rem; }
-  .hours-time { color: var(--gold-light); font-size: .88rem; }
-
-  /* ── MAP ── */
-  #map-section { padding: 0; }
-  .map-container {
-    position: relative; height: clamp(300px, 45vw, 500px);
-    overflow: hidden;
-  }
-  .map-container iframe {
-    width: 100%; height: 100%;
-    border: none; display: block;
-    filter: sepia(.15) hue-rotate(340deg) saturate(1.2);
-  }
-  .map-overlay {
-    position: absolute; top: 2rem; left: 2rem;
-    background: rgba(253,246,238,.95);
-    backdrop-filter: blur(10px);
-    border-radius: 16px; padding: 1.4rem 1.8rem;
-    border: 1px solid rgba(201,169,110,.25);
-    box-shadow: 0 8px 32px rgba(26,18,9,.12);
-    max-width: 260px;
-  }
-  .map-salon-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.3rem; font-weight: 600; color: var(--dark);
-    margin-bottom: .4rem;
-  }
-  .map-address { font-size: .82rem; color: var(--muted); line-height: 1.5; }
-  .map-directions {
-    display: inline-flex; align-items: center; gap: .4rem;
-    margin-top: .8rem; font-size: .78rem;
-    color: var(--rose); text-decoration: none;
-    letter-spacing: .05em; text-transform: uppercase;
-    transition: gap .2s;
-  }
-  .map-directions:hover { gap: .7rem; }
-
-  /* ── FOOTER ── */
-  footer {
-    background: var(--dark);
-    padding: 3rem 4vw 2rem;
-    border-top: 1px solid rgba(201,169,110,.15);
-  }
-  .footer-inner {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 1.5rem;
-  }
-  .footer-logo {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.4rem; color: var(--gold-light);
-    letter-spacing: .2em; text-transform: uppercase;
-  }
-  .footer-logo span { color: var(--rose); }
-  .footer-copy { font-size: .78rem; color: var(--muted); }
-  .footer-socials { display: flex; gap: .8rem; }
-  .social-btn {
-    width: 36px; height: 36px; border-radius: 8px;
-    border: 1px solid rgba(201,169,110,.2);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1rem;
-    transition: all .2s;
-    text-decoration: none;
-  }
-  .social-btn:hover {
-    border-color: var(--rose);
-    background: rgba(200,148,106,.1);
-    transform: translateY(-2px);
-  }
-
-  /* ── SCROLL ANIMATIONS ── */
-  .reveal {
-    opacity: 0; transform: translateY(30px);
-    transition: opacity .7s ease, transform .7s ease;
-  }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 900px) {
-    .nav-links, .lang-switcher { display: none; }
-    .nav-burger { display: flex; }
-    .nav-mobile-menu { display: flex; }
-    .hero-deco { opacity: 0 !important; display: none; }
-    .hero-content { max-width: 100%; text-align: center; }
-    .hero-eyebrow { justify-content: center; }
-    .hero-desc { margin: 0 auto 2.5rem; }
-    .hero-actions { justify-content: center; }
-    .services-header { flex-direction: column; align-items: flex-start; }
-    .gallery-item:nth-child(3n+1) { grid-row: span 1; min-height: auto; }
-    .booking-contact { flex-direction: column; align-items: center; }
-    .footer-inner { flex-direction: column; align-items: flex-start; }
-    .map-overlay { top: 1rem; left: 1rem; max-width: 200px; padding: 1rem; }
-  }
-  @media (max-width: 480px) {
-    .advantages-grid { grid-template-columns: 1fr; }
-    .services-grid { grid-template-columns: 1fr; }
-    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
-    .hero-title { font-size: 3rem; }
-  }
-
-  /* Floating scroll hint */
-  .scroll-hint {
-    position: absolute; bottom: 2.5rem; left: 50%;
-    transform: translateX(-50%);
-    display: flex; flex-direction: column; align-items: center; gap: .5rem;
-    opacity: .5; animation: scrollBounce 2s ease-in-out infinite;
-    font-size: .7rem; letter-spacing: .15em; text-transform: uppercase;
-    color: var(--muted);
-  }
-  .scroll-hint-line {
-    width: 1px; height: 40px;
-    background: linear-gradient(to bottom, transparent, var(--rose), transparent);
-    animation: lineGrow 2s ease-in-out infinite;
-  }
-  @keyframes scrollBounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(5px); } }
-  @keyframes lineGrow { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
 </style>
 </head>
 <body>
 
-<!-- LOADER -->
-<div id="loader">
-  <div class="loader-scene">
-    <div class="loader-cube">
-      <div class="cube-face face-front"><span class="inner-nail">💅</span></div>
-      <div class="cube-face face-back"></div>
-      <div class="cube-face face-left"></div>
-      <div class="cube-face face-right"></div>
-      <div class="cube-face face-top"></div>
-      <div class="cube-face face-bottom"></div>
-    </div>
+<!-- LOADING SCREEN -->
+<div id="loading">
+  <div class="loading-logo" data-i18n="logo">LINH NAILS</div>
+  <div class="loading-bar-outer">
+    <div class="loading-bar-inner" id="loading-bar"></div>
   </div>
-  <div class="loader-brand">Linh Nails</div>
-  <div class="loader-sub" data-t="loader_sub">Beauty Salon · Praha</div>
-  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loading-percent" id="loading-percent">0%</div>
 </div>
 
-<!-- NAV -->
+<!-- WEBGL CANVAS CONTAINER -->
+<div id="canvas-container"></div>
+
+<!-- DIAGONAL PARTICLE CANVAS -->
+<canvas id="diag-canvas"></canvas>
+
+<!-- NAVBAR -->
 <nav id="navbar">
-  <a href="#hero" class="nav-logo">Linh <span>Nails</span></a>
-  <ul class="nav-links">
-    <li><a href="#advantages" data-t="nav_adv">Výhody</a></li>
-    <li><a href="#services" data-t="nav_svc">Služby</a></li>
-    <li><a href="#reviews" data-t="nav_rev">Recenze</a></li>
-    <li><a href="#booking" data-t="nav_book">Kontakt</a></li>
-    <li><a href="#map-section" data-t="nav_map">Mapa</a></li>
-  </ul>
+  <div class="logo-text" data-i18n="logo">LINH NAILS</div>
   <div class="lang-switcher">
-    <button class="lang-btn active" onclick="setLang('cs')">CZ</button>
-    <button class="lang-btn" onclick="setLang('en')">EN</button>
-    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('cz')">CZ</button>
     <button class="lang-btn" onclick="setLang('ru')">RU</button>
-  </div>
-  <div class="nav-burger" onclick="toggleMobile()" id="burger">
-    <span></span><span></span><span></span>
   </div>
 </nav>
 
-<!-- Mobile menu -->
-<div class="nav-mobile-menu" id="mobileMenu">
-  <a href="#advantages" onclick="closeMobile()" data-t="nav_adv">Výhody</a>
-  <a href="#services" onclick="closeMobile()" data-t="nav_svc">Služby</a>
-  <a href="#reviews" onclick="closeMobile()" data-t="nav_rev">Recenze</a>
-  <a href="#booking" onclick="closeMobile()" data-t="nav_book">Kontakt</a>
-  <a href="#map-section" onclick="closeMobile()" data-t="nav_map">Mapa</a>
-  <div class="lang-switcher" style="margin-top:.5rem">
-    <button class="lang-btn active" onclick="setLang('cs')">CZ</button>
-    <button class="lang-btn" onclick="setLang('en')">EN</button>
-    <button class="lang-btn" onclick="setLang('de')">DE</button>
-    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+<!-- TICKER -->
+<div id="pulse-ticker">
+  <div class="ticker-track" id="ticker-track">
+    <span class="ticker-item">MANICURE</span>
+    <span class="ticker-item">GEL EXTENSIONS</span>
+    <span class="ticker-item">NAIL ART</span>
+    <span class="ticker-item">LINH NAILS PRAGUE</span>
+    <span class="ticker-item">LUXURY PEDICURE</span>
+    <span class="ticker-item">GEL POLISH</span>
+    <span class="ticker-item">NAIL DESIGN</span>
+    <span class="ticker-item">EXPRESS MANI</span>
+    <span class="ticker-item">MANICURE</span>
+    <span class="ticker-item">GEL EXTENSIONS</span>
+    <span class="ticker-item">NAIL ART</span>
+    <span class="ticker-item">LINH NAILS PRAGUE</span>
+    <span class="ticker-item">LUXURY PEDICURE</span>
+    <span class="ticker-item">GEL POLISH</span>
+    <span class="ticker-item">NAIL DESIGN</span>
+    <span class="ticker-item">EXPRESS MANI</span>
   </div>
 </div>
 
 <!-- HERO -->
 <section id="hero">
-  <div class="hero-bg"></div>
-  <div class="hero-particles" id="heroParticles"></div>
-
-  <div class="hero-content">
-    <div class="hero-eyebrow" data-t="hero_eyebrow">Beauty Salon · Praha</div>
-    <h1 class="hero-title">
-      <span data-t="hero_title1">Krása</span>
-      <em data-t="hero_title2">v každém detailu</em>
-    </h1>
-    <p class="hero-desc" data-t="hero_desc">
-      Profesionální péče o nehty v srdci Prahy. Gelová manikúra, pedikúra, nail art a prémiová kosmetika od zkušených specialistek.
-    </p>
-    <div class="hero-actions">
-      <a href="#booking" class="btn-primary" data-t="hero_cta1">Rezervovat termín</a>
-      <a href="#services" class="btn-outline" data-t="hero_cta2">Naše služby</a>
-    </div>
-  </div>
-
-  <div class="hero-deco">
-    <div class="hero-ring ring1">
-      <span class="ring-icon ri1">✦</span>
-      <span class="ring-icon ri2">◇</span>
-      <span class="ring-icon ri3">✦</span>
-      <span class="ring-icon ri4">◇</span>
-    </div>
-    <div class="hero-ring ring2"></div>
-    <div class="hero-ring ring3"></div>
-    <div class="hero-center-dot"></div>
-  </div>
-
-  <div class="scroll-hint">
-    <div class="scroll-hint-line"></div>
-    <span data-t="scroll">Scroll</span>
+  <div class="hero-eyebrow" data-i18n="hero_eyebrow" id="hero-eyebrow">Prague Premium Nail Architecture</div>
+  <h1 class="hero-title" id="hero-title">LINH NAILS</h1>
+  <p class="hero-subtitle" data-i18n="hero_subtitle" id="hero-subtitle">Dělnická 1181/32, Holešovice — Prague 7 — Since 2020</p>
+  <a href="#services" class="hero-cta" data-i18n="hero_cta" id="hero-cta">Discover the Art</a>
+  <div class="scroll-indicator">
+    <span data-i18n="scroll">Scroll</span>
+    <div class="scroll-line"></div>
   </div>
 </section>
 
-<!-- MARQUEE -->
-<div class="marquee-wrap">
-  <div class="marquee-track" id="marqueeTrack"></div>
-</div>
-
-<!-- ADVANTAGES -->
-<section id="advantages">
-  <div class="reveal">
-    <div class="section-eyebrow" data-t="adv_eyebrow">Proč my</div>
-    <h2 class="section-title" data-t="adv_title">Naše <em>výhody</em></h2>
-    <p class="section-subtitle" data-t="adv_sub">Každá návštěva je pro nás příležitostí překonat vaše očekávání.</p>
-  </div>
-  <div class="advantages-grid">
-    <div class="adv-card"><div class="adv-icon">✨</div><h3 class="adv-title" data-t="adv1_title">Prémiová kvalita</h3><p class="adv-text" data-t="adv1_text">Pracujeme pouze s certifikovanými značkami a materiály nejvyšší kvality pro trvalé a bezpečné výsledky.</p></div>
-    <div class="adv-card"><div class="adv-icon">🎨</div><h3 class="adv-title" data-t="adv2_title">Nail Art Design</h3><p class="adv-text" data-t="adv2_text">Od klasické elegance po avantgardní kreace — naše designérky přetvoří vaše nehty na umělecké dílo.</p></div>
-    <div class="adv-card"><div class="adv-icon">🛡️</div><h3 class="adv-title" data-t="adv3_title">Hygiena & bezpečnost</h3><p class="adv-text" data-t="adv3_text">Sterilizace nástrojů po každém zákazníkovi, jednorázové pilníky a přísné hygienické standardy.</p></div>
-    <div class="adv-card"><div class="adv-icon">💫</div><h3 class="adv-title" data-t="adv4_title">Zkušený tým</h3><p class="adv-text" data-t="adv4_text">Naše specialistky sledují nejnovější světové trendy a pravidelně se vzdělávají na mezinárodních kurzech.</p></div>
-    <div class="adv-card"><div class="adv-icon">🌸</div><h3 class="adv-title" data-t="adv5_title">Příjemná atmosféra</h3><p class="adv-text" data-t="adv5_text">Útulný salon s relaxační atmosférou — místo, kde si odpočinete a vyjdete krásná a svěží.</p></div>
-    <div class="adv-card"><div class="adv-icon">💎</div><h3 class="adv-title" data-t="adv6_title">Férové ceny</h3><p class="adv-text" data-t="adv6_text">Transparentní ceník, věrnostní program a speciální akce pro naše stálé zákaznice.</p></div>
+<!-- ABOUT SECTION -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text">
+      <h2 data-i18n="about_title">Crafting Exquisite\nNail Artistry</h2>
+      <p data-i18n="about_p1">LINH NAILS is more than a salon; it's a sanctuary for sophisticated nail design in Holešovice, Prague. We transform nails into canvases, meticulously crafting wearable art with precision and passion.</p>
+      <p data-i18n="about_p2">Our philosophy centers on an uncompromising commitment to quality, hygiene, and innovative design. We use only the finest materials and cutting-edge techniques to deliver results that are both stunning and long-lasting.</p>
+    </div>
+    <div class="about-visual">
+      <div class="about-rings">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="ring-center"></div>
+      </div>
+    </div>
   </div>
 </section>
+
+<div class="luxury-divider"></div>
 
 <!-- SERVICES -->
 <section id="services">
-  <div class="services-header">
-    <div class="reveal">
-      <div class="section-eyebrow" data-t="svc_eyebrow">Co nabízíme</div>
-      <h2 class="section-title" data-t="svc_title">Naše <em>služby</em></h2>
+  <p class="section-label" data-i18n="services_label">Our Craft</p>
+  <h2 class="section-title" data-i18n="services_title">Premium Services</h2>
+  <div id="bento-wrapper">
+    <div class="bento-grid" id="bento-grid">
+
+      <!-- Card 1: Featured - Nail Architecture -->
+      <div class="bento-card featured reveal-up" data-tilt>
+        <span class="bento-tag" data-i18n="bestseller">Bestseller</span>
+        <span class="bento-icon classic"><span class="icon-text">✦</span></span>
+        <span class="bento-num">01 — NAIL ARCHITECTURE</span>
+        <h3 class="bento-title" data-i18n="arch_title">Gel Extensions & Perfect Shape</h3>
+        <p class="bento-desc" data-i18n="arch_desc">Experience the pinnacle of nail perfection. Our Gel Extension service sculpts nails to your desired length and shape with unparalleled strength and a flawless finish. We prioritize natural nail health, ensuring our extensions enhance, not compromise, your nails' integrity.</p>
+        <div class="bento-price" data-i18n="arch_price">From 1,200 CZK · 90 min</div>
+      </div>
+
+      <!-- Card 2: Gel Polish -->
+      <div class="bento-card reveal-up reveal-delay-1" data-tilt>
+        <span class="bento-icon sparkle"><span class="icon-text">✨</span></span>
+        <span class="bento-num">02 — GEL POLISH</span>
+        <h3 class="bento-title" data-i18n="gel_title">Crystal Top-Gel Finish</h3>
+        <p class="bento-desc" data-i18n="gel_desc">Our premium Gel Polish offers vibrant color and a high-gloss, chip-resistant finish that lasts for weeks. Applied with meticulous care, it provides a sleek, durable coating that maintains its luster, mimicking the look of liquid crystal.</p>
+        <div class="bento-price" data-i18n="gel_price">From 850 CZK · 60 min</div>
+      </div>
+
+      <!-- Card 3: Nail Art -->
+      <div class="bento-card reveal-up reveal-delay-2" data-tilt>
+        <span class="bento-icon art"><span class="icon-text">🎨</span></span>
+        <span class="bento-num">03 — BESPOKE NAIL ART</span>
+        <h3 class="bento-title" data-i18n="art_title">Hand-Painted Masterpieces</h3>
+        <p class="bento-desc" data-i18n="art_desc">From delicate floral patterns to intricate abstract designs, our nail artists bring your vision to life. We specialize in custom, hand-painted art that makes each set of nails a unique statement piece.</p>
+        <div class="bento-price" data-i18n="art_price">From 150 CZK/nail · 30+ min</div>
+      </div>
+
+      <!-- Card 4: Nail Design -->
+      <div class="bento-card reveal-up reveal-delay-3" data-tilt>
+        <span class="bento-icon diamond"><span class="icon-text">💎</span></span>
+        <span class="bento-num">04 — LUXURY ADDITIONS</span>
+        <h3 class="bento-title" data-i18n="add_title">Gems & Embellishments</h3>
+        <p class="bento-desc" data-i18n="add_desc">Elevate your manicure with our selection of genuine crystals, rhinestones, and unique embellishments. Add a touch of sparkle and luxury to any service for an unforgettable shimmer.</p>
+        <div class="bento-price" data-i18n="add_price">Priced per gem · from 50 CZK</div>
+      </div>
+
+      <!-- Card 5: Pedicure -->
+      <div class="bento-card reveal-up reveal-delay-4" data-tilt>
+        <span class="bento-icon pedicure"><span class="icon-text">🦶</span></span>
+        <span class="bento-num">05 — LUXURY PEDICURE</span>
+        <h3 class="bento-title" data-i18n="pedi_title">Revitalizing Foot Care</h3>
+        <p class="bento-desc" data-i18n="pedi_desc">Indulge in our comprehensive luxury pedicure. Includes cuticle care, exfoliation, moisturizing massage, and your choice of gel polish or nail art, leaving your feet feeling rejuvenated and looking impeccable.</p>
+        <div class="bento-price" data-i18n="pedi_price">From 1,100 CZK · 75 min</div>
+      </div>
+
     </div>
-    <p class="section-subtitle reveal" data-t="svc_sub">Kompletní péče o vaše nehty a krásu na jednom místě.</p>
-  </div>
-  <div class="services-grid" id="servicesGrid"></div>
-</section>
-
-<!-- REVIEWS -->
-<section id="reviews">
-  <div class="reveal">
-    <div class="section-eyebrow" data-t="rev_eyebrow">Zákazníci říkají</div>
-    <h2 class="section-title" data-t="rev_title">Recenze <em>& hodnocení</em></h2>
-  </div>
-  <div class="reviews-scroll" id="reviewsScroll"></div>
-</section>
-
-<!-- GALLERY -->
-<section id="gallery">
-  <div class="reveal">
-    <div class="section-eyebrow" data-t="gal_eyebrow">Naše práce</div>
-    <h2 class="section-title" data-t="gal_title">Ukázky <em>práce</em></h2>
-    <p class="section-subtitle" data-t="gal_sub">Každý design je unikátní — inspirujte se naší tvorbou.</p>
-  </div>
-  <div class="gallery-grid">
-    <div class="gallery-item"><div class="gallery-visual g1"><span>💅</span><span class="gallery-label" data-t="gal1">Gel manikúra</span></div></div>
-    <div class="gallery-item"><div class="gallery-visual g2"><span>🌸</span><span class="gallery-label" data-t="gal2">Nail Art</span></div></div>
-    <div class="gallery-item"><div class="gallery-visual g3"><span>💜</span><span class="gallery-label" data-t="gal3">Ombre</span></div></div>
-    <div class="gallery-item"><div class="gallery-visual g4"><span>🦋</span><span class="gallery-label" data-t="gal4">French</span></div></div>
-    <div class="gallery-item"><div class="gallery-visual g5"><span>🌿</span><span class="gallery-label" data-t="gal5">Pedikúra</span></div></div>
-    <div class="gallery-item"><div class="gallery-visual g6"><span>✨</span><span class="gallery-label" data-t="gal6">Chrome</span></div></div>
-    <div class="gallery-item"><div class="gallery-visual g7"><span>💎</span><span class="gallery-label" data-t="gal7">3D Design</span></div></div>
-    <div class="gallery-item"><div class="gallery-visual g8"><span>🎀</span><span class="gallery-label" data-t="gal8">Babyboomer</span></div></div>
   </div>
 </section>
 
-<!-- BOOKING / CONTACT -->
-<section id="booking">
-  <div class="booking-content">
-    <div class="reveal">
-      <div class="section-eyebrow" data-t="book_eyebrow">Rezervace</div>
-      <h2 class="section-title" data-t="book_title">Objednejte se <em>online</em></h2>
-      <p class="section-subtitle" style="margin: 0 auto; text-align:center; color: rgba(240,219,184,.6);" data-t="book_sub">Zavolejte nám nebo napište — rádi vám najdeme termín.</p>
+<div class="luxury-divider"></div>
+
+<!-- SPECIALISTS -->
+<section id="specialists">
+  <p class="section-label" data-i18n="spec_label">The Artisans</p>
+  <h2 class="section-title" data-i18n="spec_title">Our Nail Masters</h2>
+  <div class="specialists-grid">
+
+    <div class="specialist-card reveal-up">
+      <div class="specialist-avatar">L</div>
+      <div class="specialist-name">Linh N.</div>
+      <div class="specialist-role" data-i18n="spec1_role">Founder & Lead Nail Architect</div>
+      <p class="specialist-bio" data-i18n="spec1_bio">Linh, the visionary behind LINH NAILS, has been shaping Prague's nail art scene for over 7 years. With a background in fine arts and a passion for precision, she leads the team in creating bespoke nail designs that are true works of art. Certified in advanced gel techniques and international nail art trends.</p>
+      <div class="specialist-skills">
+        <span class="skill-tag">Gel Extensions</span>
+        <span class="skill-tag">Nail Architecture</span>
+        <span class="skill-tag">Hand-Painted Art</span>
+        <span class="skill-tag">Luxury Pedicure</span>
+      </div>
     </div>
-    <div class="booking-contact">
-      <a href="tel:+420000000000" class="contact-item">
-        <span class="contact-icon">📞</span>
-        <span>+420 — — — — — —</span>
-      </a>
-      <a href="https://instagram.com" target="_blank" class="contact-item">
-        <span class="contact-icon">📸</span>
-        <span>@linhnails_prague</span>
-      </a>
-      <a href="mailto:info@linhnails.cz" class="contact-item">
-        <span class="contact-icon">✉️</span>
-        <span>info@linhnails.cz</span>
-      </a>
+
+    <div class="specialist-card reveal-up reveal-delay-1">
+      <div class="specialist-avatar" style="background: linear-gradient(135deg, #d4af7a, #f4a7b9);">A</div>
+      <div class="specialist-name">Anna P.</div>
+      <div class="specialist-role" data-i18n="spec2_role">Senior Nail Artist</div>
+      <p class="specialist-bio" data-i18n="spec2_bio">Anna specializes in intricate nail art and detailed designs. Her delicate hand and keen eye for color combinations have earned her a loyal clientele. She is adept at creating everything from subtle elegance to bold, statement-making nail looks.</p>
+      <div class="specialist-skills">
+        <span class="skill-tag">Nail Artistry</span>
+        <span class="skill-tag">Gems & Embellishments</span>
+        <span class="skill-tag">French Ombre</span>
+        <span class="skill-tag">Gel Polish</span>
+      </div>
     </div>
-    <div class="hours-table reveal" id="hoursTable"></div>
-    <a href="#map-section" class="btn-primary" style="margin-top:1rem;" data-t="book_btn">Jak nás najít</a>
+
+    <div class="specialist-card reveal-up reveal-delay-2">
+      <div class="specialist-avatar" style="background: linear-gradient(135deg, #f4a7b9, #c9a88a);">K</div>
+      <div class="specialist-name">Katerina S.</div>
+      <div class="specialist-role" data-i18n="spec3_role">Pedicure & Care Specialist</div>
+      <p class="specialist-bio" data-i18n="spec3_bio">Katerina is our expert in foot care and luxurious pedicures. With a focus on advanced techniques and relaxing spa treatments, she ensures every client's feet are perfectly pampered and healthy, bringing a touch of spa serenity to your visit.</p>
+      <div class="specialist-skills">
+        <span class="skill-tag">Luxury Pedicure</span>
+        <span class="skill-tag">Foot Massage</span>
+        <span class="skill-tag">Calus Removal</span>
+        <span class="skill-tag">Gel Pedicure</span>
+      </div>
+    </div>
+
   </div>
 </section>
 
-<!-- MAP -->
-<div id="map-section">
-  <div class="map-container">
+<div class="luxury-divider"></div>
+
+<!-- LOCATION / MAP -->
+<section id="location">
+  <p class="section-label" data-i18n="loc_label">Find Us</p>
+  <h2 class="section-title" data-i18n="loc_title">Prague 7 — Holešovice</h2>
+  <div class="map-wrapper">
     <iframe
-      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.8!2d14.4335166!3d50.1000152!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b952d8c219c4b%3A0xac7bb4323461a0c5!2sBeauty%20Salon%20LINH%20NAILS!5e0!3m2!1scs!2scz!4v1"
-      allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-      title="LINH NAILS Beauty Salon">
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2561.20171108!2d14.4359501!3d50.097765!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94c2af4a918b%3A0xb1fbbee0e6208411!2sD%C4%9Blnick%C3%A1%201181%2F32%2C%20170%2000%20Praha%207-Hole%C5%A1ovice%2C%20Czechia!5e0!3m2!1sen!2scz!4v1704000000000!5m2!1sen!2scz"
+      allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      title="LINH NAILS Prague - Dělnická 1181/32">
     </iframe>
-    <div class="map-overlay">
-      <div class="map-salon-name">Linh Nails</div>
-      <div class="map-address" data-t="map_address">Beauty Salon · Praha<br>50.1000°N, 14.4335°E</div>
-      <a href="https://maps.google.com/?q=Beauty+Salon+LINH+NAILS+Praha" target="_blank" class="map-directions" data-t="map_dir">Navigovat →</a>
+    <div class="map-overlay-info">
+      <h3 data-i18n="studio_label">The Studio</h3>
+      <p data-i18n="studio_desc">LINH NAILS<br>Premium Nail Art Studio</p>
+      <p class="address-line">Dělnická 1181/32<br>170 00 Holešovice<br>Prague 7, Czech Republic</p>
     </div>
   </div>
-</div>
+</section>
 
-<!-- FOOTER -->
-<footer>
-  <div class="footer-inner">
-    <div class="footer-logo">Linh <span>Nails</span></div>
-    <p class="footer-copy" data-t="footer_copy">© 2025 LINH NAILS Beauty Salon · Praha</p>
-    <div class="footer-socials">
-      <a href="https://instagram.com" target="_blank" class="social-btn">📸</a>
-      <a href="https://facebook.com" target="_blank" class="social-btn">📘</a>
-      <a href="https://wa.me/" target="_blank" class="social-btn">💬</a>
+<!-- CONTACT / FOOTER -->
+<section id="contact">
+  <p class="section-label" data-i18n="contact_label">Get In Touch</p>
+  <h2 class="section-title" data-i18n="contact_title">Book Your Appointment</h2>
+  <div class="contact-grid">
+    <div class="contact-col">
+      <h4 data-i18n="studio_info">Studio</h4>
+      <p>LINH NAILS</p>
+      <p>Dělnická 1181/32, Prague 7</p>
+      <p>170 00 Holešovice</p>
+      <p>Czech Republic</p>
+    </div>
+    <div class="contact-col">
+      <h4 data-i18n="hours_label">Hours</h4>
+      <p data-i18n="hours_mon">Mon – Fri: 10:00 – 19:00</p>
+      <p data-i18n="hours_sat">Saturday: 10:00 – 17:00</p>
+      <p data-i18n="hours_sun">Sunday: Closed</p>
+    </div>
+    <div class="contact-col">
+      <h4 data-i18n="contact_info">Contact</h4>
+      <a href="tel:+420000000000">+420 000 000 000</a>
+      <a href="mailto:info@linhnails.cz">info@linhnails.cz</a>
+      <a href="#" data-i18n="ig_link">@linhnails.prague · Instagram</a>
+    </div>
+    <div class="contact-col">
+      <h4 data-i18n="languages_label">Languages</h4>
+      <p>English</p>
+      <p>Čeština</p>
+      <p>Русский</p>
     </div>
   </div>
-</footer>
+  <div class="footer-bottom">
+    <div class="footer-copy" data-i18n="copyright">© 2024 LINH NAILS. All rights reserved.</div>
+    <div class="footer-logo">LINH NAILS</div>
+  </div>
+</section>
 
 <script>
-// ── TRANSLATIONS ──
-const T = {
-  cs: {
-    loader_sub: 'Beauty Salon · Praha',
-    nav_adv: 'Výhody', nav_svc: 'Služby', nav_rev: 'Recenze', nav_book: 'Kontakt', nav_map: 'Mapa',
-    hero_eyebrow: 'Beauty Salon · Praha',
-    hero_title1: 'Krása', hero_title2: 'v každém detailu',
-    hero_desc: 'Profesionální péče o nehty v srdci Prahy. Gelová manikúra, pedikúra, nail art a prémiová kosmetika od zkušených specialistek.',
-    hero_cta1: 'Rezervovat termín', hero_cta2: 'Naše služby',
-    scroll: 'Scroll',
-    adv_eyebrow: 'Proč my', adv_title: 'Naše výhody', adv_sub: 'Každá návštěva je pro nás příležitostí překonat vaše očekávání.',
-    adv1_title:'Prémiová kvalita', adv1_text:'Pracujeme pouze s certifikovanými značkami a materiály nejvyšší kvality.',
-    adv2_title:'Nail Art Design', adv2_text:'Od klasické elegance po avantgardní kreace — přetvoříme vaše nehty na umělecké dílo.',
-    adv3_title:'Hygiena & bezpečnost', adv3_text:'Sterilizace nástrojů po každém zákazníkovi a přísné hygienické standardy.',
-    adv4_title:'Zkušený tým', adv4_text:'Naše specialistky sledují světové trendy a pravidelně se vzdělávají.',
-    adv5_title:'Příjemná atmosféra', adv5_text:'Útulný salon — místo, kde si odpočinete a vyjdete krásná a svěží.',
-    adv6_title:'Férové ceny', adv6_text:'Transparentní ceník, věrnostní program a speciální akce pro stálé zákaznice.',
-    svc_eyebrow:'Co nabízíme', svc_title:'Naše služby', svc_sub:'Kompletní péče o vaše nehty a krásu.',
-    rev_eyebrow:'Zákazníci říkají', rev_title:'Recenze & hodnocení',
-    gal_eyebrow:'Naše práce', gal_title:'Ukázky práce', gal_sub:'Každý design je unikátní.',
-    gal1:'Gel manikúra', gal2:'Nail Art', gal3:'Ombre', gal4:'French', gal5:'Pedikúra', gal6:'Chrome', gal7:'3D Design', gal8:'Babyboomer',
-    book_eyebrow:'Rezervace', book_title:'Objednejte se online', book_sub:'Zavolejte nám nebo napište — rádi vám najdeme termín.', book_btn:'Jak nás najít',
-    map_address:'Beauty Salon · Praha', map_dir:'Navigovat →',
-    footer_copy:'© 2025 LINH NAILS Beauty Salon · Praha',
-    svc: [
-      { name:'Gelová manikúra', desc:'Dlouhotrvající gel s dokonalým leskem a výběrem 200+ odstínů.', price:'od 550 Kč', time:'60–90 min', badge:'Bestseller', bg:'bg-rose', icon:'💅' },
-      { name:'Pedikúra', desc:'Kompletní péče o nohy s gel lakem nebo bez. Regenerace a masáž chodidel.', price:'od 650 Kč', time:'75–90 min', badge:'', bg:'bg-sage', icon:'🦶' },
-      { name:'Nail Art', desc:'Ombre, chrome, 3D dekorace, ručně malované motivy a Swarovski kamínky.', price:'od 100 Kč', time:'dle složitosti', badge:'Trend', bg:'bg-plum', icon:'🎨' },
-      { name:'Modeláž gel', desc:'Prodloužení a zpevnění nehtů UV/LED gelem na šablony nebo tipy.', price:'od 900 Kč', time:'90–120 min', badge:'', bg:'bg-pearl', icon:'✨' },
-      { name:'Acrylové nehty', desc:'Pevná acrylová modeláž pro maximální délku a trvanlivost designu.', price:'od 950 Kč', time:'90–120 min', badge:'', bg:'bg-sky', icon:'💎' },
-      { name:'Manikúra + lak', desc:'Klasická manikúra s úpravou nehtů a aplikací oblíbeného laku.', price:'od 350 Kč', time:'45–60 min', badge:'Rychlé', bg:'bg-gold', icon:'🌸' },
-    ],
-    reviews: [
-      { stars:5, text:'Naprosto úžasný salon! Linh odvedla fantastickou práci na mých nehtech. Přesně co jsem si přála. Určitě se vrátím!', name:'Tereza K.', date:'duben 2025' },
-      { stars:5, text:'Profesionální přístup, čisté prostředí a krásné výsledky. Gel vydrží přes 4 týdny bez odloupnutí. Doporučuji všem!', name:'Jana M.', date:'březen 2025' },
-      { stars:5, text:'The best nail salon in Prague! I have been here several times and always leave happy. Very precise work!', name:'Sarah L.', date:'April 2025' },
-      { stars:5, text:'Fantastisch! Die besten Nägel die ich je hatte. Sehr sauber und professionell. Komme immer wieder!', name:'Monika W.', date:'März 2025' },
-      { stars:5, text:'Лучший салон в Праге! Мастер очень профессиональный, всё чисто и аккуратно. Дизайн получился потрясающий!', name:'Анна С.', date:'апрель 2025' },
-      { stars:5, text:'Skvělá práce, příjemná obsluha a rozumné ceny. Nail art přesně dle mého přání. Miluji toto místo!', name:'Lucie N.', date:'únor 2025' },
-    ],
-    hours: [['Po – Pá', '9:00 – 20:00'], ['Sobota', '9:00 – 18:00'], ['Neděle', '10:00 – 17:00']],
-    marquee: ['Gelová manikúra','Nail Art','Pedikúra','Modeláž gel','Acrylové nehty','Chrome efekty','Ombre','3D design','French manikúra','Babyboomer','Swarovski kamínky','Prémiové produkty'],
-  },
+// ======================================================
+// LANGUAGE DICTIONARY
+// ======================================================
+const i18n = {
   en: {
-    loader_sub: 'Beauty Salon · Prague',
-    nav_adv: 'Benefits', nav_svc: 'Services', nav_rev: 'Reviews', nav_book: 'Contact', nav_map: 'Map',
-    hero_eyebrow: 'Beauty Salon · Prague',
-    hero_title1: 'Beauty', hero_title2: 'in every detail',
-    hero_desc: 'Professional nail care in the heart of Prague. Gel manicure, pedicure, nail art and premium cosmetics by experienced specialists.',
-    hero_cta1: 'Book appointment', hero_cta2: 'Our services',
-    scroll: 'Scroll',
-    adv_eyebrow: 'Why us', adv_title: 'Our advantages', adv_sub: 'Every visit is our opportunity to exceed your expectations.',
-    adv1_title:'Premium quality', adv1_text:'We work only with certified brands and the highest quality materials for lasting, safe results.',
-    adv2_title:'Nail Art Design', adv2_text:'From classic elegance to avant-garde creations — your nails transformed into a work of art.',
-    adv3_title:'Hygiene & safety', adv3_text:'Tool sterilization after each client, disposable files and strict hygiene standards.',
-    adv4_title:'Expert team', adv4_text:'Our specialists follow global trends and regularly attend international training courses.',
-    adv5_title:'Pleasant atmosphere', adv5_text:'A cosy salon — a place to relax and leave feeling beautiful and refreshed.',
-    adv6_title:'Fair prices', adv6_text:'Transparent pricing, loyalty programme and special offers for regular clients.',
-    svc_eyebrow:'What we offer', svc_title:'Our services', svc_sub:'Complete nail and beauty care in one place.',
-    rev_eyebrow:'Clients say', rev_title:'Reviews & ratings',
-    gal_eyebrow:'Our work', gal_title:'Portfolio', gal_sub:'Every design is unique — get inspired.',
-    gal1:'Gel manicure', gal2:'Nail Art', gal3:'Ombre', gal4:'French', gal5:'Pedicure', gal6:'Chrome', gal7:'3D Design', gal8:'Babyboomer',
-    book_eyebrow:'Booking', book_title:'Book online', book_sub:'Call or write to us — we will find a time that suits you.', book_btn:'Find us',
-    map_address:'Beauty Salon · Prague', map_dir:'Navigate →',
-    footer_copy:'© 2025 LINH NAILS Beauty Salon · Prague',
-    svc: [
-      { name:'Gel Manicure', desc:'Long-lasting gel with perfect shine and 200+ colour choices.', price:'from 550 CZK', time:'60–90 min', badge:'Bestseller', bg:'bg-rose', icon:'💅' },
-      { name:'Pedicure', desc:'Complete foot care with or without gel polish. Regeneration and sole massage.', price:'from 650 CZK', time:'75–90 min', badge:'', bg:'bg-sage', icon:'🦶' },
-      { name:'Nail Art', desc:'Ombre, chrome, 3D decorations, hand-painted motifs and Swarovski crystals.', price:'from 100 CZK', time:'by complexity', badge:'Trend', bg:'bg-plum', icon:'🎨' },
-      { name:'Gel Sculpting', desc:'Nail extension and reinforcement with UV/LED gel on forms or tips.', price:'from 900 CZK', time:'90–120 min', badge:'', bg:'bg-pearl', icon:'✨' },
-      { name:'Acrylic Nails', desc:'Firm acrylic sculpting for maximum length and design durability.', price:'from 950 CZK', time:'90–120 min', badge:'', bg:'bg-sky', icon:'💎' },
-      { name:'Manicure + Polish', desc:'Classic manicure with nail shaping and your favourite nail polish.', price:'from 350 CZK', time:'45–60 min', badge:'Quick', bg:'bg-gold', icon:'🌸' },
-    ],
-    reviews: [
-      { stars:5, text:'Amazing salon! Linh did fantastic work on my nails. Exactly what I wanted. Will definitely come back!', name:'Tereza K.', date:'April 2025' },
-      { stars:5, text:'Professional approach, clean environment and beautiful results. The gel lasts over 4 weeks without chipping. Highly recommend!', name:'Jana M.', date:'March 2025' },
-      { stars:5, text:'The best nail salon in Prague! I have been here several times and always leave happy. Very precise work!', name:'Sarah L.', date:'April 2025' },
-      { stars:5, text:'Fantastisch! Die besten Nägel die ich je hatte. Sehr sauber und professionell.', name:'Monika W.', date:'March 2025' },
-      { stars:5, text:'Best salon in Prague! The master is very professional, everything is clean. The design was stunning!', name:'Anna S.', date:'April 2025' },
-      { stars:5, text:'Great work, pleasant service and reasonable prices. Nail art exactly as I wished. Love this place!', name:'Lucie N.', date:'February 2025' },
-    ],
-    hours: [['Mon – Fri', '9:00 – 20:00'], ['Saturday', '9:00 – 18:00'], ['Sunday', '10:00 – 17:00']],
-    marquee: ['Gel Manicure','Nail Art','Pedicure','Gel Sculpting','Acrylic Nails','Chrome Effects','Ombre','3D Design','French Manicure','Babyboomer','Swarovski Crystals','Premium Products'],
+    logo: "LINH NAILS",
+    hero_eyebrow: "Prague Premium Nail Architecture",
+    hero_subtitle: "Dělnická 1181/32, Holešovice — Prague 7 — Since 2020",
+    hero_cta: "Discover the Art",
+    scroll: "Scroll",
+    about_title: "Crafting Exquisite\nNail Artistry",
+    about_p1: "LINH NAILS is more than a salon; it's a sanctuary for sophisticated nail design in Holešovice, Prague. We transform nails into canvases, meticulously crafting wearable art with precision and passion.",
+    about_p2: "Our philosophy centers on an uncompromising commitment to quality, hygiene, and innovative design. We use only the finest materials and cutting-edge techniques to deliver results that are both stunning and long-lasting.",
+    services_label: "Our Craft",
+    services_title: "Premium Services",
+    bestseller: "Bestseller",
+    arch_title: "Gel Extensions & Perfect Shape",
+    arch_desc: "Experience the pinnacle of nail perfection. Our Gel Extension service sculpts nails to your desired length and shape with unparalleled strength and a flawless finish. We prioritize natural nail health, ensuring our extensions enhance, not compromise, your nails' integrity.",
+    arch_price: "From 1,200 CZK · 90 min",
+    gel_title: "Crystal Top-Gel Finish",
+    gel_desc: "Our Gel Polish offers vibrant color and a high-gloss, chip-resistant finish that lasts for weeks. Applied with meticulous care, it provides a sleek, durable coating that maintains its luster, mimicking the look of liquid crystal.",
+    gel_price: "From 850 CZK · 60 min",
+    art_title: "Hand-Painted Masterpieces",
+    art_desc: "From delicate floral patterns to intricate abstract designs, our nail artists bring your vision to life. We specialize in custom, hand-painted art that makes each set of nails a unique statement piece.",
+    art_price: "From 150 CZK/nail · 30+ min",
+    add_title: "Gems & Embellishments",
+    add_desc: "Elevate your manicure with our selection of genuine crystals, rhinestones, and unique embellishments. Add a touch of sparkle and luxury to any service for an unforgettable shimmer.",
+    add_price: "Priced per gem · from 50 CZK",
+    pedi_title: "Revitalizing Foot Care",
+    pedi_desc: "Indulge in our comprehensive luxury pedicure. Includes cuticle care, exfoliation, moisturizing massage, and your choice of gel polish or nail art, leaving your feet feeling rejuvenated and looking impeccable.",
+    pedi_price: "From 1,100 CZK · 75 min",
+    spec_label: "The Artisans",
+    spec_title: "Our Nail Masters",
+    spec1_role: "Founder & Lead Nail Architect",
+    spec1_bio: "Linh, the visionary behind LINH NAILS, has been shaping Prague's nail art scene for over 7 years. With a background in fine arts and a passion for precision, she leads the team in creating bespoke nail designs that are true works of art. Certified in advanced gel techniques and international nail art trends.",
+    spec2_role: "Senior Nail Artist",
+    spec2_bio: "Anna specializes in intricate nail art and detailed designs. Her delicate hand and keen eye for color combinations have earned her a loyal clientele. She is adept at creating everything from subtle elegance to bold, statement-making nail looks.",
+    spec3_role: "Pedicure & Care Specialist",
+    spec3_bio: "Katerina is our expert in foot care and luxurious pedicures. With a focus on advanced techniques and relaxing spa treatments, she ensures every client's feet are perfectly pampered and healthy.",
+    loc_label: "Find Us",
+    loc_title: "Prague 7 — Holešovice",
+    studio_label: "The Studio",
+    studio_desc: "LINH NAILS\nPremium Nail Art Studio",
+    contact_label: "Get In Touch",
+    contact_title: "Book Your Appointment",
+    studio_info: "Studio",
+    hours_label: "Hours",
+    hours_mon: "Mon – Fri: 10:00 – 19:00",
+    hours_sat: "Saturday: 10:00 – 17:00",
+    hours_sun: "Sunday: Closed",
+    contact_info: "Contact",
+    ig_link: "@linhnails.prague · Instagram",
+    languages_label: "Languages",
+    copyright: "© 2024 LINH NAILS. All rights reserved."
   },
-  de: {
-    loader_sub: 'Beautysalon · Prag',
-    nav_adv: 'Vorteile', nav_svc: 'Leistungen', nav_rev: 'Bewertungen', nav_book: 'Kontakt', nav_map: 'Karte',
-    hero_eyebrow: 'Beautysalon · Prag',
-    hero_title1: 'Schönheit', hero_title2: 'in jedem Detail',
-    hero_desc: 'Professionelle Nagelpflege im Herzen Prags. Gel-Maniküre, Pediküre, Nail Art und Premium-Kosmetik von erfahrenen Spezialisten.',
-    hero_cta1: 'Termin buchen', hero_cta2: 'Unsere Leistungen',
-    scroll: 'Scrollen',
-    adv_eyebrow: 'Warum wir', adv_title: 'Unsere Vorteile', adv_sub: 'Jeder Besuch ist für uns eine Chance, Ihre Erwartungen zu übertreffen.',
-    adv1_title:'Premiumqualität', adv1_text:'Wir arbeiten nur mit zertifizierten Marken und hochwertigen Materialien.',
-    adv2_title:'Nail Art Design', adv2_text:'Von klassischer Eleganz bis Avantgarde — Ihre Nägel als Kunstwerk.',
-    adv3_title:'Hygiene & Sicherheit', adv3_text:'Sterilisation der Werkzeuge nach jedem Kunden und strenge Hygienestandards.',
-    adv4_title:'Erfahrenes Team', adv4_text:'Unsere Spezialisten verfolgen globale Trends und bilden sich regelmäßig weiter.',
-    adv5_title:'Angenehme Atmosphäre', adv5_text:'Ein gemütlicher Salon — ein Ort zum Entspannen und Schönwerden.',
-    adv6_title:'Faire Preise', adv6_text:'Transparente Preisliste, Treueprogramm und Sonderangebote für Stammkunden.',
-    svc_eyebrow:'Was wir anbieten', svc_title:'Unsere Leistungen', svc_sub:'Vollständige Nagel- und Schönheitspflege an einem Ort.',
-    rev_eyebrow:'Kunden sagen', rev_title:'Bewertungen & Rezensionen',
-    gal_eyebrow:'Unsere Arbeit', gal_title:'Portfolio', gal_sub:'Jedes Design ist einzigartig.',
-    gal1:'Gel-Maniküre', gal2:'Nail Art', gal3:'Ombre', gal4:'French', gal5:'Pediküre', gal6:'Chrome', gal7:'3D Design', gal8:'Babyboomer',
-    book_eyebrow:'Buchung', book_title:'Online buchen', book_sub:'Rufen Sie uns an oder schreiben Sie — wir finden einen passenden Termin.', book_btn:'Uns finden',
-    map_address:'Beautysalon · Prag', map_dir:'Navigieren →',
-    footer_copy:'© 2025 LINH NAILS Beautysalon · Prag',
-    svc: [
-      { name:'Gel-Maniküre', desc:'Langanhaltend glänzendes Gel mit über 200 Farben zur Auswahl.', price:'ab 550 CZK', time:'60–90 Min', badge:'Bestseller', bg:'bg-rose', icon:'💅' },
-      { name:'Pediküre', desc:'Vollständige Fußpflege mit oder ohne Gel-Lack. Regeneration und Massage.', price:'ab 650 CZK', time:'75–90 Min', badge:'', bg:'bg-sage', icon:'🦶' },
-      { name:'Nail Art', desc:'Ombre, Chrome, 3D-Deko, handgemalte Motive und Swarovski-Steine.', price:'ab 100 CZK', time:'nach Aufwand', badge:'Trend', bg:'bg-plum', icon:'🎨' },
-      { name:'Gel-Modellage', desc:'Verlängerung und Verstärkung mit UV/LED-Gel auf Schablonen oder Tips.', price:'ab 900 CZK', time:'90–120 Min', badge:'', bg:'bg-pearl', icon:'✨' },
-      { name:'Acryl-Nägel', desc:'Feste Acryl-Modellage für maximale Länge und Design-Haltbarkeit.', price:'ab 950 CZK', time:'90–120 Min', badge:'', bg:'bg-sky', icon:'💎' },
-      { name:'Maniküre + Lack', desc:'Klassische Maniküre mit Nagelformung und Auftragen Ihres Lieblingsslacks.', price:'ab 350 CZK', time:'45–60 Min', badge:'Schnell', bg:'bg-gold', icon:'🌸' },
-    ],
-    reviews: [
-      { stars:5, text:'Fantastischer Salon! Linh hat hervorragende Arbeit an meinen Nägeln geleistet. Genau das, was ich mir gewünscht habe!', name:'Tereza K.', date:'April 2025' },
-      { stars:5, text:'Professioneller Ansatz, saubere Umgebung und schöne Ergebnisse. Das Gel hält über 4 Wochen ohne Absplittern!', name:'Jana M.', date:'März 2025' },
-      { stars:5, text:'Der beste Nagelsalon in Prag! Ich war mehrmals dort und gehe immer glücklich raus. Sehr präzise Arbeit!', name:'Sarah L.', date:'April 2025' },
-      { stars:5, text:'Fantastisch! Die besten Nägel die ich je hatte. Sehr sauber und professionell. Komme immer wieder!', name:'Monika W.', date:'März 2025' },
-      { stars:5, text:'Bester Salon in Prag! Die Meisterin ist sehr professionell, alles ist sauber. Das Design war atemberaubend!', name:'Anna S.', date:'April 2025' },
-      { stars:5, text:'Tolle Arbeit, angenehmer Service und vernünftige Preise. Nail Art genau wie gewünscht. Ich liebe diesen Ort!', name:'Lucie N.', date:'Februar 2025' },
-    ],
-    hours: [['Mo – Fr', '9:00 – 20:00'], ['Samstag', '9:00 – 18:00'], ['Sonntag', '10:00 – 17:00']],
-    marquee: ['Gel-Maniküre','Nail Art','Pediküre','Gel-Modellage','Acryl-Nägel','Chrome-Effekte','Ombre','3D-Design','French-Maniküre','Babyboomer','Swarovski-Steine','Premium-Produkte'],
+  cz: {
+    logo: "LINH NAILS",
+    hero_eyebrow: "Prémiová Architektura Nehtů Praha",
+    hero_subtitle: "Dělnická 1181/32, Holešovice — Praha 7 — Od roku 2020",
+    hero_cta: "Objevte Umění",
+    scroll: "Scrollovat",
+    about_title: "Tvoříme Vynikající\nUmění Nehtů",
+    about_p1: "LINH NAILS je víc než salon; je to svatyně pro sofistikovaný design nehtů v Holešovicích, Praze. Nehty proměňujeme v plátna, kde pečlivě vytváříme nositelné umění s precizností a vášní.",
+    about_p2: "Naše filozofie se soustředí na nekompromisní oddanost kvalitě, hygieně a inovativnímu designu. Používáme pouze nejlepší materiály a špičkové techniky k dosažení úžasných a dlouhotrvajících výsledků.",
+    services_label: "Naše Řemeslo",
+    services_title: "Prémiové Služby",
+    bestseller: "Bestseller",
+    arch_title: "Gelové Prodloužení & Dokonalý Tvar",
+    arch_desc: "Zažijte vrchol dokonalosti nehtů. Naše Gelové Prodloužení tvaruje nehty do požadované délky a tvaru s nepřekonatelnou pevností a bezchybným povrchem. Upřednostňujeme zdraví přírodních nehtů.",
+    arch_price: "Od 1 200 Kč · 90 min",
+    gel_title: "Křišťálový Top-Gel Povrch",
+    gel_desc: "Náš Gelový Lak nabízí živé barvy a lesklý, odolný povrch proti odštípnutí, který vydrží týdny. Aplikovaný s pečlivostí, poskytuje elegantní, odolný nátěr s leskem tekutých krystalů.",
+    gel_price: "Od 850 Kč · 60 min",
+    art_title: "Ručně Malované Mistrovská Díla",
+    art_desc: "Od jemných květinových vzorů po složité abstraktní designy, naši nehtoví umělci oživí vaši vizi. Specializujeme se na zakázkové, ručně malované umění, které dělá z každé sady nehtů jedinečný statement.",
+    art_price: "Od 150 Kč/nehet · 30+ min",
+    add_title: "Kamínky & Ozdoby",
+    add_desc: "Zvýrazněte svou manikúru výběrem pravých krystalů, kamínků a jedinečných ozdob. Přidejte dotek jiskry a luxusu k jakékoli službě.",
+    add_price: "Cena za kamínek · od 50 Kč",
+    pedi_title: "Oživující Péče o Nohy",
+    pedi_desc: "Dopřejte si náš komplexní luxusní pedikúru. Zahrnuje péči o kůžičku, exfoliaci, hydratační masáž a váš výběr gelového laku nebo nail artu.",
+    pedi_price: "Od 1 100 Kč · 75 min",
+    spec_label: "Umělci",
+    spec_title: "Naši Nehtoví Mistři",
+    spec1_role: "Zakladatelka & Hlavní Architektka Nehtů",
+    spec1_bio: "Linh, vizionářka LINH NAILS, formuje pražskou nehtovou scénu přes 7 let. S uměleckým pozadím a vášní pro preciznost vede tým ve vytváření zakázkových designů nehtů. Certifikovaná v pokročilých gelových technikách a mezinárodních trendech.",
+    spec2_role: "Senior Nehtová Umělkyně",
+    spec2_bio: "Anna se specializuje na složité nail arty a detailní designy. Její jemná ruka a cit pro barevné kombinace jí získaly věrné klienty. Dokáže vytvořit jemnou eleganci i výrazné designy.",
+    spec3_role: "Specialistka na Pedikúru & Péči",
+    spec3_bio: "Katerina je naší expertkou na péči o nohy a luxusní pedikúru. S důrazem na pokročilé techniky a relaxační lázeňské procedury zajišťuje, že nohy každé klientky jsou dokonale hýčkané a zdravé.",
+    loc_label: "Najít Nás",
+    loc_title: "Praha 7 — Holešovice",
+    studio_label: "Studio",
+    studio_desc: "LINH NAILS\nPrémiové Nehtové Studio",
+    contact_label: "Kontaktujte Nás",
+    contact_title: "Rezervujte Svůj Termín",
+    studio_info: "Studio",
+    hours_label: "Otevírací Doba",
+    hours_mon: "Po – Pá: 10:00 – 19:00",
+    hours_sat: "Sobota: 10:00 – 17:00",
+    hours_sun: "Neděle: Zavřeno",
+    contact_info: "Kontakt",
+    ig_link: "@linhnails.prague · Instagram",
+    languages_label: "Jazyky",
+    copyright: "© 2024 LINH NAILS. Všechna práva vyhrazena."
   },
   ru: {
-    loader_sub: 'Салон красоты · Прага',
-    nav_adv: 'Преимущества', nav_svc: 'Услуги', nav_rev: 'Отзывы', nav_book: 'Контакт', nav_map: 'Карта',
-    hero_eyebrow: 'Салон красоты · Прага',
-    hero_title1: 'Красота', hero_title2: 'в каждой детали',
-    hero_desc: 'Профессиональный уход за ногтями в сердце Праги. Гель-маникюр, педикюр, nail art и премиальная косметика от опытных мастеров.',
-    hero_cta1: 'Записаться', hero_cta2: 'Наши услуги',
-    scroll: 'Листать',
-    adv_eyebrow: 'Почему мы', adv_title: 'Наши преимущества', adv_sub: 'Каждый визит — возможность превзойти ваши ожидания.',
-    adv1_title:'Премиальное качество', adv1_text:'Работаем только с сертифицированными брендами и материалами высшего качества.',
-    adv2_title:'Nail Art дизайн', adv2_text:'От классической элегантности до авангарда — ваши ногти как произведение искусства.',
-    adv3_title:'Гигиена и безопасность', adv3_text:'Стерилизация инструментов после каждого клиента и строгие гигиенические стандарты.',
-    adv4_title:'Опытная команда', adv4_text:'Наши мастера следят за мировыми трендами и регулярно проходят обучение.',
-    adv5_title:'Уютная атмосфера', adv5_text:'Уютный салон — место, где вы отдохнёте и выйдете красивой и свежей.',
-    adv6_title:'Честные цены', adv6_text:'Прозрачный прайс, программа лояльности и акции для постоянных клиентов.',
-    svc_eyebrow:'Что мы предлагаем', svc_title:'Наши услуги', svc_sub:'Полный уход за ногтями и красотой в одном месте.',
-    rev_eyebrow:'Говорят клиенты', rev_title:'Отзывы & оценки',
-    gal_eyebrow:'Наши работы', gal_title:'Портфолио', gal_sub:'Каждый дизайн уникален — вдохновляйтесь.',
-    gal1:'Гель маникюр', gal2:'Nail Art', gal3:'Омбре', gal4:'Французский', gal5:'Педикюр', gal6:'Хром', gal7:'3D дизайн', gal8:'Бэбибумер',
-    book_eyebrow:'Запись', book_title:'Запишитесь онлайн', book_sub:'Позвоните или напишите нам — с удовольствием подберём время.', book_btn:'Как нас найти',
-    map_address:'Салон красоты · Прага', map_dir:'Навигатор →',
-    footer_copy:'© 2025 LINH NAILS Салон красоты · Прага',
-    svc: [
-      { name:'Гель маникюр', desc:'Долговечный гель с идеальным блеском и выбором из 200+ оттенков.', price:'от 550 крон', time:'60–90 мин', badge:'Хит продаж', bg:'bg-rose', icon:'💅' },
-      { name:'Педикюр', desc:'Полный уход за стопами с гель-лаком или без. Регенерация и массаж.', price:'от 650 крон', time:'75–90 мин', badge:'', bg:'bg-sage', icon:'🦶' },
-      { name:'Nail Art', desc:'Омбре, хром, 3D-декорации, роспись от руки и кристаллы Swarovski.', price:'от 100 крон', time:'по сложности', badge:'Тренд', bg:'bg-plum', icon:'🎨' },
-      { name:'Наращивание гелем', desc:'Удлинение и укрепление ногтей UV/LED гелем на формах или типсах.', price:'от 900 крон', time:'90–120 мин', badge:'', bg:'bg-pearl', icon:'✨' },
-      { name:'Акриловые ногти', desc:'Прочное акриловое наращивание для максимальной длины и стойкости дизайна.', price:'от 950 крон', time:'90–120 мин', badge:'', bg:'bg-sky', icon:'💎' },
-      { name:'Маникюр + лак', desc:'Классический маникюр с обработкой ногтей и нанесением любимого лака.', price:'от 350 крон', time:'45–60 мин', badge:'Быстро', bg:'bg-gold', icon:'🌸' },
-    ],
-    reviews: [
-      { stars:5, text:'Потрясающий салон! Работа выполнена превосходно — именно то, что хотела. Обязательно вернусь!', name:'Tereza K.', date:'апрель 2025' },
-      { stars:5, text:'Профессиональный подход, чистота и красивые результаты. Гель держится больше 4 недель без сколов. Рекомендую!', name:'Jana M.', date:'март 2025' },
-      { stars:5, text:'Лучший салон в Праге! Была несколько раз и всегда ухожу довольной. Очень точная работа!', name:'Sarah L.', date:'апрель 2025' },
-      { stars:5, text:'Фантастично! Лучшие ногти, что у меня когда-либо были. Очень чисто и профессионально!', name:'Monika W.', date:'март 2025' },
-      { stars:5, text:'Лучший салон в Праге! Мастер очень профессиональный, всё чисто и аккуратно. Дизайн — потрясающий!', name:'Анна С.', date:'апрель 2025' },
-      { stars:5, text:'Отличная работа, приятное обслуживание и разумные цены. Nail art именно как я хотела. Обожаю это место!', name:'Lucie N.', date:'февраль 2025' },
-    ],
-    hours: [['Пн – Пт', '9:00 – 20:00'], ['Суббота', '9:00 – 18:00'], ['Воскресенье', '10:00 – 17:00']],
-    marquee: ['Гель маникюр','Nail Art','Педикюр','Наращивание гелем','Акриловые ногти','Хром эффекты','Омбре','3D дизайн','Французский маникюр','Бэбибумер','Кристаллы Swarovski','Премиум материалы'],
+    logo: "LINH NAILS",
+    hero_eyebrow: "Премиум Архитектура Ногтей Прага",
+    hero_subtitle: "Dělnická 1181/32, Holešovice — Прага 7 — С 2020 года",
+    hero_cta: "Открыть Искусство",
+    scroll: "Прокрутить",
+    about_title: "Создавая Изысканное\nИскусство Ногтей",
+    about_p1: "LINH NAILS — это больше, чем салон; это святилище изысканного дизайна ногтей в Праге, районе Голешовице. Мы превращаем ногти в холсты, тщательно создавая носимое искусство с точностью и страстью.",
+    about_p2: "Наша философия основана на бескомпромиссной приверженности качеству, гигиене и инновационному дизайну. Мы используем только лучшие материалы и передовые техники для достижения потрясающих и долговечных результатов.",
+    services_label: "Наше Ремесло",
+    services_title: "Премиум Услуги",
+    bestseller: "Хит продаж",
+    arch_title: "Гелевое Наращивание & Идеальная Форма",
+    arch_desc: "Ощутите вершину совершенства ногтей. Наша услуга Гелевого Наращивания формирует ногти желаемой длины и формы с непревзойденной прочностью и безупречной отделкой. Мы ставим во главу угла здоровье натуральных ногтей.",
+    arch_price: "От 1 200 CZK · 90 мин",
+    gel_title: "Кристальное Top-Gel Покрытие",
+    gel_desc: "Наш Гель-Лак предлагает яркий цвет и глянцевое, стойкое к сколам покрытие, которое держится неделями. Наносится с тщательностью, создавая гладкое, прочное покрытие, сохраняющее блеск, как у жидкого кристалла.",
+    gel_price: "От 850 CZK · 60 min",
+    art_title: "Ручная Роспись - Шедевры",
+    art_desc: "От тонких цветочных узоров до сложных абстрактных дизайнов, наши нейл-арт художники воплотят ваше видение в жизнь. Мы специализируемся на заказном, ручном рисунке, который делает каждый комплект ногтей уникальным.",
+    art_price: "От 150 CZK/ноготь · 30+ мин",
+    add_title: "Кристаллы & Украшения",
+    add_desc: "Украсьте свой маникюр нашим выбором настоящих кристаллов, страз и уникальных украшений. Добавьте нотку блеска и роскоши к любой услуге для незабываемого сияния.",
+    add_price: "Цена за кристалл · от 50 CZK",
+    pedi_title: "Омолаживающий Уход для Ног",
+    pedi_desc: "Побалуйте себя нашим комплексным роскошным педикюром. Включает уход за кутикулой, отшелушивание, увлажняющий массаж и ваш выбор гель-лака или нейл-арта.",
+    pedi_price: "От 1 100 CZK · 75 min",
+    spec_label: "Мастера",
+    spec_title: "Наши Мастера Ногтей",
+    spec1_role: "Основатель & Главный Архитектор Ногтей",
+    spec1_bio: "Линь, визионер LINH NAILS, формирует сцену нейл-арта Праги более 7 лет. С художественным образованием и страстью к точности, она руководит командой в создании уникальных дизайнов ногтей. Сертифицирована в продвинутых гелевых техниках и международных нейл-арт трендах.",
+    spec2_role: "Старший Нейл-Арт Художник",
+    spec2_bio: "Анна специализируется на сложном нейл-арте и детальных дизайнах. Ее тонкая рука и острый глаз на цветовые комбинации завоевали ей преданных клиентов. Она умеет создавать от тонкой элегантности до смелых, эффектных образов.",
+    spec3_role: "Специалист по Педикюру & Уходу",
+    spec3_bio: "Катя — наш эксперт по уходу за ногами и роскошному педикюру. С фокусом на передовые методы и расслабляющие спа-процедуры, она гарантирует, что ноги каждого клиента будут безупречно ухоженными и здоровыми.",
+    loc_label: "Найти Нас",
+    loc_title: "Прага 7 — Голешовице",
+    studio_label: "Студия",
+    studio_desc: "LINH NAILS\nПремиум Студия Нейл-Арта",
+    contact_label: "Связаться",
+    contact_title: "Запишитесь на Приём",
+    studio_info: "Студия",
+    hours_label: "Часы Работы",
+    hours_mon: "Пн – Пт: 10:00 – 19:00",
+    hours_sat: "Суббота: 10:00 – 17:00",
+    hours_sun: "Воскресенье: Закрыто",
+    contact_info: "Контакт",
+    ig_link: "@linhnails.prague · Instagram",
+    languages_label: "Языки",
+    copyright: "© 2024 LINH NAILS. Все права защищены."
   }
 };
 
-let currentLang = 'cs';
-
+let currentLang = 'en';
 function setLang(lang) {
   currentLang = lang;
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === lang));
-  document.querySelectorAll('[data-t]').forEach(el => {
-    const key = el.dataset.t;
-    if (T[lang][key]) el.textContent = T[lang][key];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[lang] && i18n[lang][key] !== undefined) {
+      el.textContent = i18n[lang][key];
+    }
   });
-  renderServices();
-  renderReviews();
-  renderHours();
-  renderMarquee();
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.textContent.toLowerCase() === lang) btn.classList.add('active');
+  });
 }
+// Initialize language on load
+setLang('en');
 
-// ── SERVICES ──
-function renderServices() {
-  const grid = document.getElementById('servicesGrid');
-  grid.innerHTML = T[currentLang].svc.map((s, i) => `
-    <div class="svc-card" style="transition-delay:${i*0.08}s">
-      <div class="svc-visual">
-        <div class="svc-bg ${s.bg}"></div>
-        <span class="svc-emoji">${s.icon}</span>
-        ${s.badge ? `<span class="svc-badge">${s.badge}</span>` : ''}
-      </div>
-      <div class="svc-body">
-        <div class="svc-name">${s.name}</div>
-        <div class="svc-desc">${s.desc}</div>
-        <div class="svc-footer">
-          <span class="svc-price">${s.price}</span>
-          <span class="svc-time">⏱ ${s.time}</span>
-        </div>
-      </div>
-    </div>
-  `).join('');
-  // re-observe
-  setTimeout(() => {
-    document.querySelectorAll('.svc-card').forEach(el => observer.observe(el));
-  }, 50);
-}
+// ======================================================
+// LOADING SCREEN
+// ======================================================
+(function runLoader() {
+  let pct = 0;
+  const bar = document.getElementById('loading-bar');
+  const pctEl = document.getElementById('loading-percent');
+  const loadingEl = document.getElementById('loading');
+  const interval = setInterval(() => {
+    pct += Math.random() * 10 + 5; /* Faster loading */
+    if (pct >= 100) {
+      pct = 100;
+      clearInterval(interval);
+      bar.style.width = '100%';
+      pctEl.textContent = '100%';
+      setTimeout(() => {
+        loadingEl.style.opacity = '0';
+        setTimeout(() => {
+          loadingEl.style.display = 'none';
+          triggerHeroEntrance();
+        }, 800);
+      }, 400);
+    }
+    bar.style.width = pct + '%';
+    pctEl.textContent = Math.floor(pct) + '%';
+  }, 60); /* Faster interval */
+})();
 
-// ── REVIEWS ──
-function renderReviews() {
-  const wrap = document.getElementById('reviewsScroll');
-  wrap.innerHTML = T[currentLang].reviews.map(r => `
-    <div class="review-card">
-      <div class="review-stars">${'★'.repeat(r.stars)}</div>
-      <p class="review-text">"${r.text}"</p>
-      <div class="review-author">
-        <div class="author-avatar">${r.name[0]}</div>
-        <div>
-          <div class="author-name">${r.name}</div>
-          <div class="author-date">${r.date}</div>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
+// ======================================================
+// THREE.JS SETUP
+// ======================================================
+const container = document.getElementById('canvas-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = false;
+container.appendChild(renderer.domElement);
 
-// ── HOURS ──
-function renderHours() {
-  const tbl = document.getElementById('hoursTable');
-  tbl.innerHTML = T[currentLang].hours.map(([d,t]) => `<span class="hours-day">${d}</span><span class="hours-time">${t}</span>`).join('');
-}
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 4.6);
 
-// ── MARQUEE ──
-function renderMarquee() {
-  const track = document.getElementById('marqueeTrack');
-  const items = [...T[currentLang].marquee, ...T[currentLang].marquee];
-  track.innerHTML = items.map(m => `<span class="marquee-item"><span class="dot"></span>${m}</span>`).join('');
-}
+// GEOMETRY - Torus Knot (representing top-coat fluid structure)
+const geometry = new THREE.TorusKnotGeometry(1.2, 0.32, 180, 24, 2, 3);
 
-// ── PARTICLES ──
+// MATERIAL - Liquid Pearl / Crystal Top-Gel
+const material = new THREE.MeshStandardMaterial({
+  color: 0xffe4e1, // Misty Rose / Peachy Pink
+  metalness: 0.95,
+  roughness: 0.02
+});
+
+const mesh = new THREE.Mesh(geometry, material);
+mesh.position.set(0, 0, 0);
+scene.add(mesh);
+
+// COMPENSATED STUDIO LIGHTING
+const dirLight1 = new THREE.DirectionalLight(0xffffff, 5.5); // Bright white for sharp highlights
+dirLight1.position.set(6, 6, 6);
+scene.add(dirLight1);
+
+const dirLight2 = new THREE.DirectionalLight(0xffb6c1, 4.0); // Intense neon-pink/rose contour rim glow
+dirLight2.position.set(-6, -2, -4);
+scene.add(dirLight2);
+
+const dirLight3 = new THREE.DirectionalLight(0xd4af7a, 2.5); // Soft rose-gold directional light
+dirLight3.position.set(1, -7, 3);
+scene.add(dirLight3);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.8); // General soft illumination
+scene.add(ambientLight);
+
+// Point lights for extra shimmer and gloss reflection
+const pointLight1 = new THREE.PointLight(0xffe4e1, 3.5, 15); // Warm pinkish point light
+pointLight1.position.set(3.5, 3.5, 4);
+scene.add(pointLight1);
+
+const pointLight2 = new THREE.PointLight(0xd4af7a, 2.5, 12); // Rose-gold point light
+pointLight2.position.set(-3, -4, -2.5);
+scene.add(pointLight2);
+
+
+// MOUSE TRACKING FOR HERO STATE
+let mouseX = 0, mouseY = 0;
+let targetRotX = 0, targetRotY = 0;
+let currentRotX = 0, currentRotY = 0; // Use these for lerping
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// GLOBAL SCROLL STATE
+let scrollProgress = 0;
+let wireframeActive = false;
+
+// GSAP SCROLL TRIGGER SETUP
+gsap.registerPlugin(ScrollTrigger);
+
+// CAMERA ZOOM & MATERIAL TRANSITION (Hero to Services)
+ScrollTrigger.create({
+  trigger: '#services',
+  start: 'top bottom',
+  end: 'top top',
+  scrub: 1.5, // Luxury smooth scrub
+  onUpdate: (self) => {
+    const p = self.progress;
+    scrollProgress = p;
+    
+    // Cinematic zoom into mesh base on scrub progress
+    camera.position.z = THREE.MathUtils.lerp(4.6, 2.0, p * p); // Exponential zoom for more impact
+
+    // Trigger wireframe and particle canvas at a specific scroll point
+    if (p > 0.7 && !wireframeActive) {
+      wireframeActive = true;
+      gsap.to(material, { roughness: 0.8, metalness: 0.25, duration: 0.8, ease: 'power2.out' });
+      material.wireframe = true;
+      document.getElementById('diag-canvas').classList.add('visible'); // Show particles
+    } else if (p < 0.5 && wireframeActive) {
+      // Revert if scrolling back up before wireframe fully activated
+      wireframeActive = false;
+      gsap.to(material, { roughness: 0.02, metalness: 0.95, duration: 0.6, ease: 'power2.out' });
+      material.wireframe = false;
+      document.getElementById('diag-canvas').classList.remove('visible');
+    }
+  }
+});
+
+// RE-ASSEMBLY (Services exit to Specialists entry)
+ScrollTrigger.create({
+  trigger: '#specialists',
+  start: 'top 80%',
+  onEnter: () => {
+    // Smoothly reset camera position
+    gsap.to(camera.position, { z: 4.6, duration: 1.8, ease: 'power3.out' });
+    
+    // Revert material to solid, glossy state
+    material.wireframe = false;
+    gsap.to(material, { roughness: 0.02, metalness: 0.95, duration: 1.2, ease: 'power3.out' });
+    
+    // Hide particle canvas
+    document.getElementById('diag-canvas').classList.remove('visible');
+  },
+  onLeaveBack: () => {
+    // If scrolling back up past specialists, revert to wireframe state
+    wireframeActive = true;
+    material.wireframe = true;
+    document.getElementById('diag-canvas').classList.add('visible');
+    gsap.to(camera.position, { z: 2.0, duration: 1.8, ease: 'power3.out' }); // Zoom back in
+  }
+});
+
+// KINETIC BENTO FLOW ANIMATION
+ScrollTrigger.create({
+  trigger: '#bento-wrapper',
+  start: 'top 30%', // Start animating when the wrapper is ~30% into view
+  end: 'bottom -20%', // End animation when the wrapper is fully out of view below
+  scrub: 1.2, // Smooth scrubbing effect
+  onUpdate: (self) => {
+    const p = self.progress;
+    // Animate the bento grid container diagonally UP and RIGHT
+    // The values are adjusted to match the 45-degree vector
+    const targetX = p * window.innerWidth * 1.0; // Max slide to the right
+    const targetY = p * -window.innerHeight * 0.9; // Max slide upwards
+
+    gsap.to('#bento-grid', {
+      x: targetX,
+      y: targetY,
+      opacity: p < 0.9 ? 1 : Math.max(0, 1 - (p - 0.9) * 10), // Fade out as it exits
+      duration: 0.3,
+      ease: 'none'
+    });
+  }
+});
+
+// ======================================================
+// DIAGONAL PARTICLE / LINES CANVAS
+// ======================================================
+const diagCanvas = document.getElementById('diag-canvas');
+const dCtx = diagCanvas.getContext('2d');
+diagCanvas.width = window.innerWidth;
+diagCanvas.height = window.innerHeight;
+
+const PARTICLE_COUNT = 2500; // Increased particle count for density
+const particles = [];
+const MAX_CONNECT_DISTANCE = 90;
+const MAX_TRAIL_LENGTH = 25; // Longer trails for data pulse effect
+
 function createParticles() {
-  const container = document.getElementById('heroParticles');
-  for (let i = 0; i < 18; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    p.style.cssText = `
-      left: ${Math.random() * 100}%;
-      width: ${2 + Math.random() * 4}px;
-      height: ${2 + Math.random() * 4}px;
-      animation-duration: ${8 + Math.random() * 12}s;
-      animation-delay: ${Math.random() * 8}s;
-      opacity: ${0.2 + Math.random() * 0.5};
-    `;
-    container.appendChild(p);
+  particles.length = 0;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (1.8 + Math.random() * 3.0), // Faster particles for diagonal movement
+      vy: -(1.8 + Math.random() * 3.0),
+      size: 0.6 + Math.random() * 1.4,
+      alpha: 0.15 + Math.random() * 0.6,
+      color: Math.random() > 0.4 ? 'rgba(244,167,185,' : 'rgba(212,175,122,', // Pink or Gold tint
+      trail: [],
+      trailLength: Math.floor(Math.random() * MAX_TRAIL_LENGTH)
+    });
   }
 }
+createParticles();
 
-// ── INTERSECTION OBSERVER ──
-const observer = new IntersectionObserver((entries) => {
+// Data pulse strings along diagonals
+const dataPulses = [
+  { text: 'MANICURE', x: 50, y: window.innerHeight * 0.8, progress: 0, speed: 2.2, color: 'rgba(244,167,185,' },
+  { text: 'GEL EXTENSIONS', x: 200, y: window.innerHeight * 0.9, progress: 0, speed: 2.5, color: 'rgba(212,175,122,' },
+  { text: 'NAIL ART', x: 380, y: window.innerHeight * 0.75, progress: 0, speed: 2.0, color: 'rgba(255,255,255,' },
+  { text: 'LINH NAILS PRAGUE', x: 100, y: window.innerHeight, progress: 0, speed: 2.8, color: 'rgba(244,167,185,' },
+  { text: 'LUXURY PEDICURE', x: 550, y: window.innerHeight * 0.85, progress: 0, speed: 2.3, color: 'rgba(212,175,122,' },
+  { text: 'GEL POLISH', x: 720, y: window.innerHeight * 0.95, progress: 0, speed: 2.6, color: 'rgba(255,255,255,' },
+];
+
+function animateParticles() {
+  // Only render if the canvas is visible (opacity > 0)
+  if (parseFloat(diagCanvas.style.opacity || 0) < 0.05) {
+    requestAnimationFrame(animateParticles);
+    return;
+  }
+
+  dCtx.clearRect(0, 0, diagCanvas.width, diagCanvas.height);
+
+  // Draw diagonal grid lines (subtle shimmer)
+  dCtx.save();
+  dCtx.strokeStyle = 'rgba(244,167,185,0.03)'; // Very subtle pink lines
+  dCtx.lineWidth = 1;
+  const step = 50; // Smaller step for denser lines
+  for (let x = -diagCanvas.height; x < diagCanvas.width + diagCanvas.height; x += step) {
+    dCtx.beginPath();
+    dCtx.moveTo(x, diagCanvas.height);
+    dCtx.lineTo(x + diagCanvas.height, 0);
+    dCtx.stroke();
+  }
+  dCtx.restore();
+
+  const currentAlpha = parseFloat(diagCanvas.style.opacity || 0);
+  if (currentAlpha < 0.1) { // If very faint, skip drawing detailed elements
+    requestAnimationFrame(animateParticles);
+    return;
+  }
+
+  // Update & draw particles with trails
+  particles.forEach(p => {
+    p.trail.push({ x: p.x, y: p.y });
+    // Trim trail if it exceeds max length
+    while (p.trail.length > p.trailLength) p.trail.shift();
+
+    // Update position based on velocity
+    p.x += p.vx;
+    p.y += p.vy;
+
+    // Wrap particles around the screen for continuous effect
+    if (p.x > diagCanvas.width + p.size * 2 ) p.x = -p.size * 2;
+    if (p.y < -p.size * 2) p.y = diagCanvas.height + p.size * 2;
+
+    // Draw trail
+    if (p.trail.length > 1) {
+      for (let i = 1; i < p.trail.length; i++) {
+        const trailAlpha = (i / p.trail.length) * p.alpha * 0.5 * currentAlpha; // Trail fades more as canvas fades
+        dCtx.beginPath();
+        dCtx.strokeStyle = p.color.replace(',', `, ${trailAlpha})`); // Append alpha
+        dCtx.lineWidth = p.size * (i / p.trail.length) * (0.6 + 0.4 * currentAlpha); // Thicker trails when canvas is visible
+        dCtx.moveTo(p.trail[i - 1].x, p.trail[i - 1].y);
+        dCtx.lineTo(p.trail[i].x, p.trail[i].y);
+        dCtx.stroke();
+      }
+    }
+
+    // Draw particle dot
+    dCtx.beginPath();
+    dCtx.arc(p.x, p.y, p.size * (0.8 + 0.2 * currentAlpha), 0, Math.PI * 2); // Particle size scales with canvas alpha
+    dCtx.fillStyle = p.color.replace(',', `, ${p.alpha * currentAlpha})`);
+    dCtx.shadowBlur = 6 * currentAlpha; // Shadow intensity scales
+    dCtx.shadowColor = p.color.replace(',', ', 0.7)'); // Shadow color with alpha
+
+    dCtx.fill();
+    dCtx.shadowBlur = 0; // Reset shadow
+  });
+
+  // Draw connecting lines between close particles (shimmer effect)
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < MAX_CONNECT_DISTANCE) {
+        const alpha = (1 - dist / MAX_CONNECT_DISTANCE) * 0.1 * currentAlpha; // Line intensity scales with canvas alpha
+        dCtx.beginPath();
+        dCtx.strokeStyle = `rgba(244,167,185,${ alpha * 0.7})`; // Pinkish connecting lines
+        dCtx.lineWidth = 0.5 * (0.7 + 0.3 * currentAlpha); // Line width scales
+        dCtx.moveTo(particles[i].x, particles[i].y);
+        dCtx.lineTo(particles[j].x, particles[j].y);
+        dCtx.stroke();
+      }
+    }
+  }
+
+  // Animate data pulses along their diagonal paths
+  dataPulses.forEach(pulse => {
+    pulse.progress += pulse.speed;
+    const px = pulse.x + pulse.progress;
+    const py = pulse.y - pulse.progress;
+
+    // Reset pulse position if it goes too far off screen
+    if (px > diagCanvas.width + 200 || py < -50) {
+      pulse.progress = 0; // Reset progress to loop
+      pulse.x = 50 + Math.random() * 200; // Randomize starting X slightly for variation
+      pulse.y = diagCanvas.height * (0.75 + Math.random() * 0.2); // Randomize Y within a range
+    }
+    
+    dCtx.save();
+    dCtx.font = '600 9px monospace'; // Bold font for visibility
+    dCtx.letterSpacing = '4px';
+    dCtx.fillStyle = pulse.color.replace(',', `, ${0.5 * currentAlpha})`); // Pulse color with alpha scaling
+    dCtx.shadowBlur = 8 * currentAlpha;
+    dCtx.shadowColor = pulse.color.replace(',', ', 0.8)');
+
+    // Draw the text slightly offset for a pulsing glow effect
+    dCtx.fillText(pulse.text, px, py);
+    dCtx.fillText(pulse.text, px + 1, py + 1); 
+    
+    dCtx.restore();
+  });
+
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ======================================================
+// ANIMATION LOOP (WebGL Renderer)
+// ======================================================
+const clock = new THREE.Clock();
+let lightAngle = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const elapsed = clock.getElapsedTime();
+  lightAngle += 0.008; // Rotation speed for helper lights
+
+  // Smooth mouse tracking with heavy dampening for hero state
+  targetRotY = mouseX * 0.6; // Increased mouse influence
+  targetRotX = mouseY * -0.4;
+  currentRotY = THREE.MathUtils.lerp(currentRotY, targetRotY, 0.05); // Heavy dampening
+  currentRotX = THREE.MathUtils.lerp(currentRotX, targetRotX, 0.05);
+
+  // Continuous slow auto-rotation + mouse influence for the knot
+  mesh.rotation.x = currentRotX + elapsed * 0.08;      // Combine mouse Y with auto-rotation
+  mesh.rotation.y = currentRotY + elapsed * 0.12;    // Combine mouse X with auto-rotation
+  mesh.rotation.z = elapsed * 0.04;                  // Z-axis rotation
+
+  // Animate helper lights for dynamic reflections
+  pointLight1.position.x = Math.sin(lightAngle) * 4;
+  pointLight1.position.z = Math.cos(lightAngle) * 4;
+  pointLight2.position.x = Math.cos(lightAngle * 1.3) * -3.5;
+  pointLight2.position.y = Math.sin(lightAngle * 0.7) * 3;
+
+  // Subtle knot scale breathe effect
+  const breathe = 1 + Math.sin(elapsed * 0.9) * 0.015; // Reduced breathing intensity
+  mesh.scale.setScalar(breathe);
+
+  renderer.render(scene, camera); // Render the scene
+}
+animate();
+
+// ======================================================
+// HERO ENTRANCE ANIMATION
+// ======================================================
+function triggerHeroEntrance() {
+  gsap.to('#hero-eyebrow', { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', delay: 0.2 });
+  gsap.to('#hero-title', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 0.5 });
+  gsap.to('#hero-subtitle', { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', delay: 0.9 });
+  gsap.to('#hero-cta', { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', delay: 1.2 });
+}
+
+// ======================================================
+// BENTO CARD TILT EFFECT (Pure JS)
+// ======================================================
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    // Calculate tilt angles based on mouse position relative to card center
+    const dx = (e.clientX - cx) / (rect.width / 2); // -1 to 1
+    const dy = (e.clientY - cy) / (rect.height / 2); // -1 to 1
+    // Apply transform with perspective for 3D effect
+    card.style.transform = `perspective(800px) rotateX(${-dy * 7}deg) rotateY(${dx * 7}deg) translateZ(8px)`; // Increased tilt intensity
+    card.style.boxShadow = `0px ${dy * -10}px ${dx * 15}px rgba(0,0,0,0.2), 0 0 40px rgba(244,167,185,0.1)`; // Add depth shadow
+  });
+  card.addEventListener('mouseleave', () => {
+    // Reset to original state on mouse leave
+    card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    card.style.boxShadow = ''; // Remove shadow
+  });
+});
+
+// ======================================================
+// INTERSECTION OBSERVER — REVEAL ON SCROLL ANIMATION
+// ======================================================
+const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       entry.target.classList.add('visible');
+      // Once revealed, stop observing to prevent re-animation
+      revealObserver.unobserve(entry.target); 
     }
   });
-}, { threshold: 0.12 });
+}, { threshold: 0.15 }); // Trigger when 15% of the element is visible
 
-function initObserver() {
-  document.querySelectorAll('.reveal, .adv-card, .svc-card').forEach(el => observer.observe(el));
-}
+// Apply observer to all elements with class 'reveal-up'
+document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
 
-// ── NAVBAR SCROLL ──
+// ======================================================
+// WINDOW RESIZE HANDLER
+// ======================================================
+window.addEventListener('resize', () => {
+  // Update camera aspect ratio and projection matrix
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  
+  // Update renderer size
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  
+  // Update particle canvas dimensions
+  diagCanvas.width = window.innerWidth;
+  diagCanvas.height = window.innerHeight;
+  
+  // Adjust data pulse starting Y positions for responsiveness
+  dataPulses.forEach((p, i) => {
+    // Re-calculate initial Y based on screen height, maintaining relative positioning
+    p.y = window.innerHeight * (0.75 + i * 0.035); 
+  });
+
+  // If the current language is CZ or RU, re-apply it to ensure texts are formatted correctly
+  setLang(currentLang);
+});
+
+// ======================================================
+// NAVBAR SCROLL BEHAVIOUR
+// ======================================================
 window.addEventListener('scroll', () => {
-  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  const navbar = document.getElementById('navbar');
+  if (window.scrollY > 60) { // Threshold for background change
+    navbar.style.background = 'rgba(10,10,15,0.88)'; // Darker, more opaque
+    navbar.style.borderBottomColor = 'rgba(244,167,185,0.25)'; // Slightly stronger border
+  } else {
+    navbar.style.background = 'rgba(10,10,15,0.55)'; // Original semi-transparent
+    navbar.style.borderBottomColor = 'rgba(244,167,185,0.18)'; // Original border
+  }
 });
 
-// ── MOBILE MENU ──
-function toggleMobile() {
-  const menu = document.getElementById('mobileMenu');
-  menu.classList.toggle('open');
-}
-function closeMobile() {
-  document.getElementById('mobileMenu').classList.remove('open');
-}
-
-// ── LOADER ──
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    document.getElementById('loader').classList.add('hidden');
-  }, 2800);
+// ======================================================
+// SMOOTH SCROLL FOR ANCHOR LINKS
+// ======================================================
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const targetSelector = this.getAttribute('href');
+    // Ensure targetSelector is not just '#'
+    if (targetSelector === '#' || targetSelector === '') return;
+    
+    const target = document.querySelector(targetSelector);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
 });
 
-// ── INIT ──
-document.addEventListener('DOMContentLoaded', () => {
-  renderServices();
-  renderReviews();
-  renderHours();
-  renderMarquee();
-  createParticles();
-  setTimeout(initObserver, 200);
-});
 </script>
 </body>
 </html>
+```
